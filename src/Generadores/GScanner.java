@@ -1,4 +1,4 @@
-package Generadores;
+/*package Generadores;
 
 import java.io.File;
 
@@ -7,3 +7,4 @@ public class GScanner {
         jflex.Main.generate(new File("src/Lenguaje/Scanner.jflex"));
     }
 }
+*/

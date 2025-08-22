@@ -1,4 +1,4 @@
-package Generadores;
+/*package Generadores;
 
 public class GParser {
     public static void main(String[] args) {
@@ -18,3 +18,4 @@ public class GParser {
         }
     }
 }
+*/
