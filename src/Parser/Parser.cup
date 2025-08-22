@@ -1,0 +1,171 @@
+package Parser;
+
+import java_cup.runtime.*;
+import Models.*;
+import java.util.*;
+
+// Código de acción que se ejecuta cuando hay un error de parsing
+action code {:
+    
+:}
+
+// Código que se ejecuta al crear el parser
+parser code {:
+    
+    public void syntax_error(Symbol cur_token) {
+        String mensaje = "Error de sintaxis en línea " + (cur_token.left + 1) + 
+                        ", columna " + (cur_token.right + 1) + ": Token inesperado '" + cur_token.value + "'";
+        Errores.agregarErrorAFD(mensaje, "Parser CUP");
+        System.err.println(mensaje);
+    }
+    
+    public void unrecovered_syntax_error(Symbol cur_token) {
+        String mensaje = "Error de sintaxis irrecuperable en línea " + (cur_token.left + 1) + 
+                        ", columna " + (cur_token.right + 1);
+        Errores.agregarErrorAFD(mensaje, "Parser CUP");
+        System.err.println(mensaje);
+    }
+:}
+
+// Declaración de terminales (tokens)
+terminal AFD, NOMBRE, N, T, I, A, TRANSICIONES;
+terminal EQUALS, LBRACE, RBRACE, LPAREN, RPAREN, LT, GT, SLASH;
+terminal COMMA, SEMICOLON, PIPE, ARROW;
+terminal String STRING, IDENTIFIER, NUMBER;
+terminal ERROR;
+
+// Declaración de no terminales
+non terminal AFD afd;
+non terminal String nombre_afd;
+non terminal List<String> conjunto_estados;
+non terminal List<String> conjunto_alfabeto;
+non terminal String estado_inicial;
+non terminal List<String> estados_aceptacion;
+non terminal ListaEnlazadaTransiciones transiciones;
+non terminal List<String> elementos;
+non terminal String elemento;
+non terminal transicion;
+non terminal opciones_transicion;
+
+// Precedencia (si es necesaria)
+precedence left COMMA;
+precedence left PIPE;
+
+// Símbolo inicial
+start with afd;
+
+// Reglas de producción
+afd ::= LT AFD nombre_afd:n GT
+        N EQUALS LBRACE conjunto_estados:estados RBRACE SEMICOLON
+        T EQUALS LBRACE conjunto_alfabeto:alfabeto RBRACE SEMICOLON
+        I EQUALS LBRACE estado_inicial:inicial RBRACE SEMICOLON
+        A EQUALS LBRACE estados_aceptacion:aceptacion RBRACE SEMICOLON
+        TRANSICIONES transiciones:trans
+        LT SLASH AFD GT
+        {:
+            AFD resultado = new AFD();
+            resultado.setNombre(n);
+            resultado.setEstados(estados);
+            resultado.setAlfabeto(alfabeto);
+            resultado.setEstadoInicial(inicial);
+            resultado.setEstadosAceptacion(aceptacion);
+            resultado.setTransiciones(trans);
+            
+            RESULT = resultado;
+        :}
+    ;
+
+nombre_afd ::= NOMBRE EQUALS STRING:s
+        {:
+            // Remover las comillas del string
+            String nombre = s.substring(1, s.length() - 1);
+            RESULT = nombre;
+        :}
+    ;
+
+// Reglas para los conjuntos específicos
+conjunto_estados ::= elementos:lista
+        {:
+            RESULT = lista;
+        :}
+    ;
+
+conjunto_alfabeto ::= elementos:lista
+        {:
+            RESULT = lista;
+        :}
+    ;
+
+estado_inicial ::= elemento:elem
+        {:
+            RESULT = elem;
+        :}
+    ;
+
+estados_aceptacion ::= elementos:lista
+        {:
+            RESULT = lista;
+        :}
+    ;
+
+elementos ::= elementos:lista COMMA elemento:elem
+        {:
+            lista.add(elem);
+            RESULT = lista;
+        :}
+    | elemento:elem
+        {:
+            List<String> lista = new ArrayList<>();
+            lista.add(elem);
+            RESULT = lista;
+        :}
+    ;
+
+elemento ::= IDENTIFIER:id
+        {:
+            RESULT = id;
+        :}
+    | NUMBER:num
+        {:
+            RESULT = num;
+        :}
+    ;
+
+transiciones ::= transiciones:lista transicion:t
+        {:
+            // Agregar la nueva transición a la lista existente
+            if (t != null) {
+                // Aquí necesitaríamos agregar las transiciones de t a lista
+                // Esto depende de cómo esté implementada ListaEnlazadaTransiciones
+            }
+            RESULT = lista;
+        :}
+    | transicion:t
+        {:
+            ListaEnlazadaTransiciones lista = new ListaEnlazadaTransiciones();
+            // Agregar la transición t a la lista
+            RESULT = lista;
+        :}
+    ;
+
+transicion ::= IDENTIFIER:origen ARROW opciones_transicion:opciones SEMICOLON
+        {:
+            // Las transiciones se construyeron en opciones_transicion
+            RESULT = opciones;
+        :}
+    ;
+
+opciones_transicion ::= opciones_transicion:lista PIPE elemento:simbolo COMMA elemento:destino
+        {:
+            // Agregar una nueva transición a la lista existente
+            // lista.agregarTransicion(origen, simbolo, destino);
+            RESULT = lista;
+        :}
+    | elemento:simbolo COMMA elemento:destino
+        {:
+            // Primera transición
+            ListaEnlazadaTransiciones lista = new ListaEnlazadaTransiciones();
+            // lista.agregarTransicion(origen, simbolo, destino);
+            RESULT = lista;
+        :}
+    ;

@@ -24,7 +24,9 @@ public class ProcesadorTransiciones {
             // Separar el estado origen del resto
             String[] partes = linea.split("->");
             if (partes.length != 2) {
-                System.err.println("Error: Formato de transición inválido: " + linea);
+                Errores.agregarErrorAFD("Formato de transición inválido: " + linea + 
+                                       ". Formato esperado: 'EstadoOrigen -> símbolo, EstadoDestino'", 
+                                       "Parsing de transiciones");
                 continue;
             }
             
@@ -40,7 +42,9 @@ public class ProcesadorTransiciones {
                 // Separar símbolo y estado destino (separados por coma)
                 String[] simboloDestino = opcion.split(",");
                 if (simboloDestino.length != 2) {
-                    System.err.println("Error: Formato de transición inválido en: " + opcion);
+                    Errores.agregarErrorAFD("Formato de transición inválido en: " + opcion + 
+                                           ". Formato esperado: 'símbolo, EstadoDestino'", 
+                                           "Parsing de transiciones");
                     continue;
                 }
                 
@@ -144,17 +148,20 @@ public class ProcesadorTransiciones {
         for (TransicionAFD transicion : transiciones) {
             // Validar estado origen
             if (!estados.contains(transicion.getEstadoOrigen())) {
-                throw new IllegalArgumentException("Estado origen inexistente: '" + transicion.getEstadoOrigen() + "'");
+                Errores.agregarErrorAFD("Estado origen inexistente en transición: '" + transicion.getEstadoOrigen() + 
+                                       "'. Estados válidos: " + estados, "Validación de transiciones");
             }
             
             // Validar estado destino
             if (!estados.contains(transicion.getEstadoDestino())) {
-                throw new IllegalArgumentException("Estado destino inexistente: '" + transicion.getEstadoDestino() + "'");
+                Errores.agregarErrorAFD("Estado destino inexistente en transición: '" + transicion.getEstadoDestino() + 
+                                       "'. Estados válidos: " + estados, "Validación de transiciones");
             }
             
             // Validar símbolo del alfabeto
             if (!alfabeto.contains(transicion.getSimbolo())) {
-                throw new IllegalArgumentException("Símbolo inexistente en el alfabeto: '" + transicion.getSimbolo() + "'");
+                Errores.agregarErrorAFD("Símbolo inexistente en el alfabeto: '" + transicion.getSimbolo() + 
+                                       "'. Alfabeto válido: " + alfabeto, "Validación de transiciones");
             }
         }
         
@@ -165,7 +172,8 @@ public class ProcesadorTransiciones {
         }
         
         if (!validarAFD(listaValidacion)) {
-            throw new IllegalArgumentException("Las transiciones no corresponden a un AFD válido.");
+            Errores.agregarErrorAFD("Las transiciones no corresponden a un AFD válido (transiciones duplicadas para el mismo estado y símbolo)", 
+                                   "Validación de transiciones");
         }
         
         return transiciones;

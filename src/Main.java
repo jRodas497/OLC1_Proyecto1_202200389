@@ -1,36 +1,110 @@
+
 import Models.AFD;
-import Models.ListaEnlazadaTransiciones;
-import Models.ProcesadorTransiciones;
-import java.util.Arrays;
-import java.util.List;
+import Models.Errores;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 public class Main {
+
     public static void main(String[] args) {
-        // Definir componentes del AFD
-        List<String> estados = Arrays.asList("S", "A", "B", "C");
-        List<String> alfabeto = Arrays.asList("0", "1");
-        String estadoInicial = "S";
-        List<String> estadosAceptacion = Arrays.asList("B", "C");
-        
-        // Cadena de transiciones en el formato especificado
-        String transicionesTexto = "S -> 1, A | 0, B ; A -> 1, A | 0, B ; B -> 0, C | 1, A ; C -> 1, A ;";
-        
+        // Lista de archivos a procesar
+        String[] archivosAFD = {
+            "Inputs/afd_ejemplo.txt",
+            "Inputs/afd_con_comentarios.txt",
+            "Inputs/afd_con_errores.txt",
+            "Inputs/afd_errores_validacion.txt"
+        };
+
+        System.out.println("=".repeat(70));
+        System.out.println("SISTEMA DE PROCESAMIENTO DE AUTÓMATAS FINITOS DETERMINISTAS (AFD)");
+        System.out.println("=".repeat(70));
+
+        for (String archivo : archivosAFD) {
+            procesarArchivoAFD(archivo);
+        }
+
+        System.out.println("\n" + "=".repeat(70));
+        System.out.println("PROCESAMIENTO COMPLETO");
+        System.out.println("=".repeat(70));
+    }
+
+    /**
+     * Procesa un archivo de AFD y muestra los resultados
+     *
+     * @param rutaArchivo La ruta del archivo a procesar
+     */
+    private static void procesarArchivoAFD(String rutaArchivo) {
+        System.out.println("\n" + "=".repeat(60));
+        System.out.println("? PROCESANDO ARCHIVO: " + rutaArchivo);
+        System.out.println("=".repeat(60));
+
         try {
-            System.out.println("Procesando transiciones...");
-            
-            // Procesar transiciones con validación de estados y alfabeto
-            ListaEnlazadaTransiciones transiciones = ProcesadorTransiciones.procesarTransicionesConValidacion(
-                transicionesTexto, estados, alfabeto);
-            
-            // Crear AFD con validaciones automáticas
-            AFD afd = new AFD("AFD_1", estados, alfabeto, estadoInicial, estadosAceptacion, transiciones);
-            
-            System.out.println("✓ AFD creado exitosamente");
-            System.out.println("Nombre: " + afd.getNombre());
-            System.out.println("Total de transiciones: " + afd.getTransiciones().getTamaño());
-            
+            String contenido = leerArchivoTexto(rutaArchivo);
+
+            if (contenido != null && !contenido.trim().isEmpty()) {
+                // Crear AFD desde el contenido del archivo
+                AFD afd = new AFD(contenido);
+
+                // Verificar si hubo errores durante el procesamiento
+                if (!Errores.hayErrores()) {
+                    System.out.println("? AFD procesado exitosamente");
+                    mostrarInformacionAFD(afd);
+                } else {
+                    System.out.println("? Se encontraron errores al procesar el AFD:");
+                    System.out.println("\nInformación parcial extraída:");
+                    mostrarInformacionAFD(afd);
+                    System.out.println("\nDetalles de errores encontrados:");
+                    Errores.mostrarTodosLosErrores();
+                }
+            } else {
+                System.err.println("? Error: El archivo está vacío o no se pudo leer.");
+            }
+
         } catch (Exception e) {
-            System.err.println("Error: " + e.getMessage());
+            System.err.println("? Error inesperado al procesar el archivo: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Muestra la información detallada de un AFD
+     *
+     * @param afd El autómata a mostrar
+     */
+    private static void mostrarInformacionAFD(AFD afd) {
+        System.out.println("\n? INFORMACIÓN DEL AFD:");
+        System.out.println("   Nombre: " + afd.getNombre());
+        System.out.println("   Estados (N): " + afd.getEstados());
+        System.out.println("   Alfabeto (T): " + afd.getAlfabeto());
+        System.out.println("   Estado inicial (I): " + afd.getEstadoInicial());
+        System.out.println("   Estados de aceptación (A): " + afd.getEstadosAceptacion());
+
+        if (afd.getTransiciones() != null) {
+            System.out.println("   Total de transiciones: " + afd.getTransiciones().getTamaño());
+            System.out.println("\n? TRANSICIONES:");
+            for (Models.TransicionAFD transicion : afd.getTransiciones()) {
+                System.out.println("      " + transicion);
+            }
+        } else {
+            System.out.println("   ? No se pudieron procesar las transiciones");
+        }
+    }
+
+    /**
+     * Lee el contenido completo de un archivo de texto
+     *
+     * @param rutaArchivo La ruta del archivo a leer
+     * @return El contenido del archivo como String, o null si hay error
+     */
+    private static String leerArchivoTexto(String rutaArchivo) {
+        try {
+            Path path = Paths.get(rutaArchivo);
+            return Files.readString(path, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.err.println("? Error al leer el archivo '" + rutaArchivo + "': " + e.getMessage());
+            return null;
         }
     }
 }

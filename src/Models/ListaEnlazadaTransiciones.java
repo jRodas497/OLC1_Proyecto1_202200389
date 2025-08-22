@@ -3,10 +3,6 @@ package Models;
 import java.util.Iterator;
 import java.util.NoSuchElementException;
 
-/**
- * Lista enlazada personalizada para transiciones AFD
- * Facilita la generación de reportes y el manejo de transiciones
- */
 public class ListaEnlazadaTransiciones implements Iterable<TransicionAFD> {
     private NodoTransicion cabeza;
     private NodoTransicion cola;

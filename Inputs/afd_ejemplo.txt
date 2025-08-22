@@ -1,0 +1,11 @@
+<AFD Nombre="AFD_1">
+N = {S, A, B, C};
+T = {0, 1};
+I = {S};
+A = {B, C};
+Transiciones:
+S -> 1, A | 0, B ;
+A -> 1, A | 0, B ;
+B -> 0, C | 1, A ;
+C -> 1, A;
+</AFD>

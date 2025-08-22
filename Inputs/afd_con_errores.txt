@@ -1,0 +1,10 @@
+<AFD Nombre="AFD_Con_Errores">
+N = {A, B};
+T = {0, 1};
+I = {X};
+A = {C, D};
+Transiciones:
+A -> 0, B | 1, A;
+B -> 0, Z | 2, A;
+C -> 1, A;
+</AFD>
