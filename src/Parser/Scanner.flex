@@ -63,6 +63,9 @@ COMMENT_BLOCK = "/*"([^*]|"*"[^/])*"*/"
 "I"             { return symbol(Terminal.I,                 yyline, yycolumn, yytext());    }
 "A"             { return symbol(Terminal.A,                 yyline, yycolumn, yytext());    }
 "Transiciones"  { return symbol(Terminal.TRANSICIONES,      yyline, yycolumn, yytext());    }
+// === FUNCIONES ===
+"verAutomatas"  { return symbol(Terminal.VERAUTOMATAS,      yyline, yycolumn, yytext());    }
+"desc"          { return symbol(Terminal.DESC,              yyline, yycolumn, yytext());    }
 
 // === SIMBOLOS === 
 "="             { return symbol(Terminal.EQUALS,            yyline, yycolumn, yytext());    }

@@ -73,7 +73,7 @@ public class AFD {
         return "AFD_SIN_NOMBRE";
     }
     
-    // Extraer estados desde N = {S, A, B, C};
+    // Extraer estados desde N = {A, B, C, S};
     private List<String> extraerEstados(String texto) {
         return extraerConjunto(texto, "N\\s*=\\s*\\{([^}]+)\\}");
     }
@@ -312,7 +312,7 @@ public class AFD {
         return transiciones.formatearParaAFD();
     }
     
-    // Método para mostrar información del AFD
+    // Método info de AFD
     public void mostrarInformacion() {
         System.out.println("=== INFORMACIÓN DEL AFD ===");
         System.out.println("Nombre: " + nombre);
@@ -325,6 +325,9 @@ public class AFD {
             System.out.println("  " + transicion);
         }
     }
+    
+/*
+    // MÉTODOS COMENTADOS - Funcionalidad redundante, se maneja desde Main.java
     
     // Método de prueba que lee AFDs desde archivos
     public static void main(String[] args) {
@@ -361,12 +364,12 @@ public class AFD {
             }
         }
     }
-    
-    /**
+*/
+/*
      * Método auxiliar para leer el contenido completo de un archivo de texto
      * @param rutaArchivo La ruta del archivo a leer
      * @return El contenido del archivo como String, o null si hay error
-     */
+    
     private static String leerArchivoTexto(String rutaArchivo) {
         try {
             java.nio.file.Path path = java.nio.file.Paths.get(rutaArchivo);
@@ -376,4 +379,5 @@ public class AFD {
             return null;
         }
     }
+*/
 }

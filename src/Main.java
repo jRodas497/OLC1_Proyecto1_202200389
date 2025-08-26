@@ -13,9 +13,6 @@ public class Main {
         // Lista de archivos a procesar
         String[] archivosAFD = {
             "Inputs/afd_ejemplo.txt",
-            "Inputs/afd_con_comentarios.txt",
-            "Inputs/afd_con_errores.txt",
-            "Inputs/afd_errores_validacion.txt"
         };
 
         System.out.println("=".repeat(70));

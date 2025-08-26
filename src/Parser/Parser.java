@@ -7,6 +7,7 @@ package Parser;
 
 import java_cup.runtime.*;
 import Models.*;
+import Gestor.*;
 import java.util.*;
 import java_cup.runtime.XMLElement;
 
@@ -33,12 +34,13 @@ public class Parser extends java_cup.runtime.lr_parser {
   /** Production table. */
   protected static final short _production_table[][] = 
     unpackFromStrings(new String[] {
-    "\000\020\000\002\002\004\000\002\002\044\000\002\003" +
-    "\005\000\002\004\003\000\002\005\003\000\002\006\003" +
-    "\000\002\007\003\000\002\011\005\000\002\011\003\000" +
-    "\002\012\003\000\002\012\003\000\002\010\004\000\002" +
-    "\010\003\000\002\013\006\000\002\014\007\000\002\014" +
-    "\005" });
+    "\000\026\000\002\002\004\000\002\002\003\000\002\002" +
+    "\003\000\002\002\003\000\002\003\044\000\002\004\005" +
+    "\000\002\005\003\000\002\006\003\000\002\007\003\000" +
+    "\002\010\003\000\002\012\005\000\002\012\003\000\002" +
+    "\013\003\000\002\013\003\000\002\011\004\000\002\011" +
+    "\003\000\002\014\006\000\002\015\007\000\002\015\005" +
+    "\000\002\016\006\000\002\017\007\000\002\017\007" });
 
   /** Access to production table. */
   public short[][] production_table() {return _production_table;}
@@ -46,39 +48,47 @@ public class Parser extends java_cup.runtime.lr_parser {
   /** Parse-action table. */
   protected static final short[][] _action_table = 
     unpackFromStrings(new String[] {
-    "\000\076\000\004\020\005\001\002\000\004\002\100\001" +
-    "\002\000\004\004\006\001\002\000\004\005\007\001\002" +
-    "\000\004\013\076\001\002\000\004\021\011\001\002\000" +
-    "\004\006\012\001\002\000\004\013\013\001\002\000\004" +
-    "\014\014\001\002\000\006\030\017\031\016\001\002\000" +
-    "\006\015\ufff9\023\ufff9\001\002\000\012\015\ufff7\023\ufff7" +
-    "\024\ufff7\025\ufff7\001\002\000\012\015\ufff8\023\ufff8\024" +
-    "\ufff8\025\ufff8\001\002\000\006\015\ufffe\023\047\001\002" +
-    "\000\004\015\022\001\002\000\004\024\023\001\002\000" +
-    "\004\007\024\001\002\000\004\013\025\001\002\000\004" +
-    "\014\026\001\002\000\006\030\017\031\016\001\002\000" +
-    "\006\015\ufffd\023\047\001\002\000\004\015\031\001\002" +
-    "\000\004\024\032\001\002\000\004\010\033\001\002\000" +
-    "\004\013\034\001\002\000\004\014\035\001\002\000\006" +
-    "\030\017\031\016\001\002\000\004\015\040\001\002\000" +
-    "\004\015\ufffc\001\002\000\004\024\041\001\002\000\004" +
-    "\011\042\001\002\000\004\013\043\001\002\000\004\014" +
-    "\044\001\002\000\006\030\017\031\016\001\002\000\004" +
-    "\015\051\001\002\000\006\015\ufffb\023\047\001\002\000" +
-    "\006\030\017\031\016\001\002\000\006\015\ufffa\023\ufffa" +
-    "\001\002\000\004\024\052\001\002\000\004\012\053\001" +
-    "\002\000\004\030\056\001\002\000\006\020\071\030\056" +
-    "\001\002\000\006\020\ufff5\030\ufff5\001\002\000\004\026" +
-    "\057\001\002\000\006\030\017\031\016\001\002\000\004" +
-    "\023\067\001\002\000\006\024\062\025\063\001\002\000" +
-    "\006\020\ufff4\030\ufff4\001\002\000\006\030\017\031\016" +
-    "\001\002\000\004\023\065\001\002\000\006\030\017\031" +
-    "\016\001\002\000\006\024\ufff3\025\ufff3\001\002\000\006" +
-    "\030\017\031\016\001\002\000\006\024\ufff2\025\ufff2\001" +
-    "\002\000\004\022\073\001\002\000\006\020\ufff6\030\ufff6" +
-    "\001\002\000\004\004\074\001\002\000\004\021\075\001" +
-    "\002\000\004\002\000\001\002\000\004\027\077\001\002" +
-    "\000\004\021\uffff\001\002\000\004\002\001\001\002" });
+    "\000\115\000\010\020\005\033\012\034\007\001\002\000" +
+    "\004\002\000\001\002\000\004\004\026\001\002\000\004" +
+    "\002\025\001\002\000\004\016\016\001\002\000\004\002" +
+    "\ufffe\001\002\000\004\002\uffff\001\002\000\004\016\013" +
+    "\001\002\000\004\017\014\001\002\000\004\024\015\001" +
+    "\002\000\004\002\uffee\001\002\000\006\027\017\030\020" +
+    "\001\002\000\004\017\023\001\002\000\004\017\021\001" +
+    "\002\000\004\024\022\001\002\000\004\002\uffed\001\002" +
+    "\000\004\024\024\001\002\000\004\002\uffec\001\002\000" +
+    "\004\002\001\001\002\000\004\005\027\001\002\000\004" +
+    "\013\116\001\002\000\004\021\031\001\002\000\004\006" +
+    "\032\001\002\000\004\013\033\001\002\000\004\014\034" +
+    "\001\002\000\006\030\037\031\036\001\002\000\006\015" +
+    "\ufff6\023\ufff6\001\002\000\012\015\ufff4\023\ufff4\024\ufff4" +
+    "\025\ufff4\001\002\000\012\015\ufff5\023\ufff5\024\ufff5\025" +
+    "\ufff5\001\002\000\006\015\ufffb\023\067\001\002\000\004" +
+    "\015\042\001\002\000\004\024\043\001\002\000\004\007" +
+    "\044\001\002\000\004\013\045\001\002\000\004\014\046" +
+    "\001\002\000\006\030\037\031\036\001\002\000\006\015" +
+    "\ufffa\023\067\001\002\000\004\015\051\001\002\000\004" +
+    "\024\052\001\002\000\004\010\053\001\002\000\004\013" +
+    "\054\001\002\000\004\014\055\001\002\000\006\030\037" +
+    "\031\036\001\002\000\004\015\060\001\002\000\004\015" +
+    "\ufff9\001\002\000\004\024\061\001\002\000\004\011\062" +
+    "\001\002\000\004\013\063\001\002\000\004\014\064\001" +
+    "\002\000\006\030\037\031\036\001\002\000\004\015\071" +
+    "\001\002\000\006\015\ufff8\023\067\001\002\000\006\030" +
+    "\037\031\036\001\002\000\006\015\ufff7\023\ufff7\001\002" +
+    "\000\004\024\072\001\002\000\004\012\073\001\002\000" +
+    "\004\030\076\001\002\000\006\020\111\030\076\001\002" +
+    "\000\006\020\ufff2\030\ufff2\001\002\000\004\026\077\001" +
+    "\002\000\006\030\037\031\036\001\002\000\004\023\107" +
+    "\001\002\000\006\024\102\025\103\001\002\000\006\020" +
+    "\ufff1\030\ufff1\001\002\000\006\030\037\031\036\001\002" +
+    "\000\004\023\105\001\002\000\006\030\037\031\036\001" +
+    "\002\000\006\024\ufff0\025\ufff0\001\002\000\006\030\037" +
+    "\031\036\001\002\000\006\024\uffef\025\uffef\001\002\000" +
+    "\004\022\113\001\002\000\006\020\ufff3\030\ufff3\001\002" +
+    "\000\004\004\114\001\002\000\004\021\115\001\002\000" +
+    "\004\002\ufffd\001\002\000\004\027\117\001\002\000\004" +
+    "\021\ufffc\001\002" });
 
   /** Access to parse-action table. */
   public short[][] action_table() {return _action_table;}
@@ -86,29 +96,34 @@ public class Parser extends java_cup.runtime.lr_parser {
   /** <code>reduce_goto</code> table. */
   protected static final short[][] _reduce_table = 
     unpackFromStrings(new String[] {
-    "\000\076\000\004\002\003\001\001\000\002\001\001\000" +
-    "\002\001\001\000\004\003\007\001\001\000\002\001\001" +
-    "\000\002\001\001\000\002\001\001\000\002\001\001\000" +
-    "\002\001\001\000\010\004\020\011\017\012\014\001\001" +
+    "\000\115\000\012\002\005\003\003\016\010\017\007\001" +
+    "\001\000\002\001\001\000\002\001\001\000\002\001\001" +
     "\000\002\001\001\000\002\001\001\000\002\001\001\000" +
     "\002\001\001\000\002\001\001\000\002\001\001\000\002" +
-    "\001\001\000\002\001\001\000\002\001\001\000\010\005" +
-    "\027\011\026\012\014\001\001\000\002\001\001\000\002" +
-    "\001\001\000\002\001\001\000\002\001\001\000\002\001" +
-    "\001\000\002\001\001\000\006\006\035\012\036\001\001" +
-    "\000\002\001\001\000\002\001\001\000\002\001\001\000" +
-    "\002\001\001\000\002\001\001\000\002\001\001\000\010" +
-    "\007\044\011\045\012\014\001\001\000\002\001\001\000" +
-    "\002\001\001\000\004\012\047\001\001\000\002\001\001" +
-    "\000\002\001\001\000\002\001\001\000\006\010\053\013" +
-    "\054\001\001\000\004\013\071\001\001\000\002\001\001" +
-    "\000\002\001\001\000\006\012\057\014\060\001\001\000" +
-    "\002\001\001\000\002\001\001\000\002\001\001\000\004" +
-    "\012\063\001\001\000\002\001\001\000\004\012\065\001" +
-    "\001\000\002\001\001\000\004\012\067\001\001\000\002" +
     "\001\001\000\002\001\001\000\002\001\001\000\002\001" +
     "\001\000\002\001\001\000\002\001\001\000\002\001\001" +
-    "\000\002\001\001\000\002\001\001" });
+    "\000\002\001\001\000\002\001\001\000\004\004\027\001" +
+    "\001\000\002\001\001\000\002\001\001\000\002\001\001" +
+    "\000\002\001\001\000\002\001\001\000\010\005\040\012" +
+    "\037\013\034\001\001\000\002\001\001\000\002\001\001" +
+    "\000\002\001\001\000\002\001\001\000\002\001\001\000" +
+    "\002\001\001\000\002\001\001\000\002\001\001\000\002" +
+    "\001\001\000\010\006\047\012\046\013\034\001\001\000" +
+    "\002\001\001\000\002\001\001\000\002\001\001\000\002" +
+    "\001\001\000\002\001\001\000\002\001\001\000\006\007" +
+    "\055\013\056\001\001\000\002\001\001\000\002\001\001" +
+    "\000\002\001\001\000\002\001\001\000\002\001\001\000" +
+    "\002\001\001\000\010\010\064\012\065\013\034\001\001" +
+    "\000\002\001\001\000\002\001\001\000\004\013\067\001" +
+    "\001\000\002\001\001\000\002\001\001\000\002\001\001" +
+    "\000\006\011\073\014\074\001\001\000\004\014\111\001" +
+    "\001\000\002\001\001\000\002\001\001\000\006\013\077" +
+    "\015\100\001\001\000\002\001\001\000\002\001\001\000" +
+    "\002\001\001\000\004\013\103\001\001\000\002\001\001" +
+    "\000\004\013\105\001\001\000\002\001\001\000\004\013" +
+    "\107\001\001\000\002\001\001\000\002\001\001\000\002" +
+    "\001\001\000\002\001\001\000\002\001\001\000\002\001" +
+    "\001\000\002\001\001\000\002\001\001" });
 
   /** Access to <code>reduce_goto</code> table. */
   public short[][] reduce_table() {return _reduce_table;}
@@ -192,12 +207,12 @@ class CUP$Parser$actions {
       switch (CUP$Parser$act_num)
         {
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 0: // $START ::= afd EOF 
+          case 0: // $START ::= programa EOF 
             {
               Object RESULT =null;
 		int start_valleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-1)).left;
 		int start_valright = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-1)).right;
-		AFD start_val = (AFD)((java_cup.runtime.Symbol) CUP$Parser$stack.elementAt(CUP$Parser$top-1)).value;
+		Object start_val = (Object)((java_cup.runtime.Symbol) CUP$Parser$stack.elementAt(CUP$Parser$top-1)).value;
 		RESULT = start_val;
               CUP$Parser$result = parser.getSymbolFactory().newSymbol("$START",0, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-1)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
@@ -206,7 +221,41 @@ class CUP$Parser$actions {
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 1: // afd ::= LT AFD nombre_afd GT N EQUALS LBRACE conjunto_estados RBRACE SEMICOLON T EQUALS LBRACE conjunto_alfabeto RBRACE SEMICOLON I EQUALS LBRACE estado_inicial RBRACE SEMICOLON A EQUALS LBRACE estados_aceptacion RBRACE SEMICOLON TRANSICIONES transiciones LT SLASH AFD GT 
+          case 1: // programa ::= afd 
+            {
+              Object RESULT =null;
+		int aleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).left;
+		int aright = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).right;
+		AFD a = (AFD)((java_cup.runtime.Symbol) CUP$Parser$stack.peek()).value;
+		
+            // Registrar el AFD en el gestor
+            GestorAutomatas.registrarAFD(a);
+            RESULT = a;
+        
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("programa",0, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+            }
+          return CUP$Parser$result;
+
+          /*. . . . . . . . . . . . . . . . . . . .*/
+          case 2: // programa ::= funcion_ver_automatas 
+            {
+              Object RESULT =null;
+
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("programa",0, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+            }
+          return CUP$Parser$result;
+
+          /*. . . . . . . . . . . . . . . . . . . .*/
+          case 3: // programa ::= funcion_desc 
+            {
+              Object RESULT =null;
+
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("programa",0, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+            }
+          return CUP$Parser$result;
+
+          /*. . . . . . . . . . . . . . . . . . . .*/
+          case 4: // afd ::= LT AFD nombre_afd GT N EQUALS LBRACE conjunto_estados RBRACE SEMICOLON T EQUALS LBRACE conjunto_alfabeto RBRACE SEMICOLON I EQUALS LBRACE estado_inicial RBRACE SEMICOLON A EQUALS LBRACE estados_aceptacion RBRACE SEMICOLON TRANSICIONES transiciones LT SLASH AFD GT 
             {
               AFD RESULT =null;
 		int nleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-31)).left;
@@ -238,12 +287,12 @@ class CUP$Parser$actions {
             
             RESULT = resultado;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("afd",0, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-33)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("afd",1, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-33)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 2: // nombre_afd ::= NOMBRE EQUALS STRING 
+          case 5: // nombre_afd ::= NOMBRE EQUALS STRING 
             {
               String RESULT =null;
 		int sleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).left;
@@ -254,12 +303,12 @@ class CUP$Parser$actions {
             String nombre = s.substring(1, s.length() - 1);
             RESULT = nombre;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("nombre_afd",1, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("nombre_afd",2, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 3: // conjunto_estados ::= elementos 
+          case 6: // conjunto_estados ::= elementos 
             {
               List<String> RESULT =null;
 		int listaleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).left;
@@ -268,12 +317,12 @@ class CUP$Parser$actions {
 		
             RESULT = lista;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("conjunto_estados",2, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("conjunto_estados",3, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 4: // conjunto_alfabeto ::= elementos 
+          case 7: // conjunto_alfabeto ::= elementos 
             {
               List<String> RESULT =null;
 		int listaleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).left;
@@ -282,12 +331,12 @@ class CUP$Parser$actions {
 		
             RESULT = lista;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("conjunto_alfabeto",3, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("conjunto_alfabeto",4, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 5: // estado_inicial ::= elemento 
+          case 8: // estado_inicial ::= elemento 
             {
               String RESULT =null;
 		int elemleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).left;
@@ -296,12 +345,12 @@ class CUP$Parser$actions {
 		
             RESULT = elem;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("estado_inicial",4, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("estado_inicial",5, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 6: // estados_aceptacion ::= elementos 
+          case 9: // estados_aceptacion ::= elementos 
             {
               List<String> RESULT =null;
 		int listaleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).left;
@@ -310,12 +359,12 @@ class CUP$Parser$actions {
 		
             RESULT = lista;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("estados_aceptacion",5, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("estados_aceptacion",6, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 7: // elementos ::= elementos COMMA elemento 
+          case 10: // elementos ::= elementos COMMA elemento 
             {
               List<String> RESULT =null;
 		int listaleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)).left;
@@ -328,12 +377,12 @@ class CUP$Parser$actions {
             lista.add(elem);
             RESULT = lista;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("elementos",7, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("elementos",8, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 8: // elementos ::= elemento 
+          case 11: // elementos ::= elemento 
             {
               List<String> RESULT =null;
 		int elemleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).left;
@@ -344,12 +393,12 @@ class CUP$Parser$actions {
             lista.add(elem);
             RESULT = lista;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("elementos",7, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("elementos",8, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 9: // elemento ::= IDENTIFIER 
+          case 12: // elemento ::= IDENTIFIER 
             {
               String RESULT =null;
 		int idleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).left;
@@ -358,12 +407,12 @@ class CUP$Parser$actions {
 		
             RESULT = id;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("elemento",8, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("elemento",9, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 10: // elemento ::= NUMBER 
+          case 13: // elemento ::= NUMBER 
             {
               String RESULT =null;
 		int numleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).left;
@@ -372,12 +421,12 @@ class CUP$Parser$actions {
 		
             RESULT = num;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("elemento",8, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("elemento",9, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 11: // transiciones ::= transiciones transicion 
+          case 14: // transiciones ::= transiciones transicion 
             {
               ListaEnlazadaTransiciones RESULT =null;
 		int listaleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-1)).left;
@@ -394,12 +443,12 @@ class CUP$Parser$actions {
             }
             RESULT = lista;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("transiciones",6, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-1)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("transiciones",7, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-1)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 12: // transiciones ::= transicion 
+          case 15: // transiciones ::= transicion 
             {
               ListaEnlazadaTransiciones RESULT =null;
 		int tleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()).left;
@@ -410,12 +459,12 @@ class CUP$Parser$actions {
             // Agregar la transición t a la lista
             RESULT = lista;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("transiciones",6, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("transiciones",7, ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 13: // transicion ::= IDENTIFIER ARROW opciones_transicion SEMICOLON 
+          case 16: // transicion ::= IDENTIFIER ARROW opciones_transicion SEMICOLON 
             {
               Object RESULT =null;
 		int origenleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-3)).left;
@@ -428,12 +477,12 @@ class CUP$Parser$actions {
             // Las transiciones se construyeron en opciones_transicion
             RESULT = opciones;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("transicion",9, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-3)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("transicion",10, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-3)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 14: // opciones_transicion ::= opciones_transicion PIPE elemento COMMA elemento 
+          case 17: // opciones_transicion ::= opciones_transicion PIPE elemento COMMA elemento 
             {
               Object RESULT =null;
 		int listaleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-4)).left;
@@ -450,12 +499,12 @@ class CUP$Parser$actions {
             // lista.agregarTransicion(origen, simbolo, destino);
             RESULT = lista;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("opciones_transicion",10, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-4)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("opciones_transicion",11, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-4)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 
           /*. . . . . . . . . . . . . . . . . . . .*/
-          case 15: // opciones_transicion ::= elemento COMMA elemento 
+          case 18: // opciones_transicion ::= elemento COMMA elemento 
             {
               Object RESULT =null;
 		int simbololeft = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)).left;
@@ -470,7 +519,48 @@ class CUP$Parser$actions {
             // lista.agregarTransicion(origen, simbolo, destino);
             RESULT = lista;
         
-              CUP$Parser$result = parser.getSymbolFactory().newSymbol("opciones_transicion",10, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("opciones_transicion",11, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+            }
+          return CUP$Parser$result;
+
+          /*. . . . . . . . . . . . . . . . . . . .*/
+          case 19: // funcion_ver_automatas ::= VERAUTOMATAS LPAREN RPAREN SEMICOLON 
+            {
+              Object RESULT =null;
+		
+            GestorAutomatas.verAutomatas();
+        
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("funcion_ver_automatas",12, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-3)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+            }
+          return CUP$Parser$result;
+
+          /*. . . . . . . . . . . . . . . . . . . .*/
+          case 20: // funcion_desc ::= DESC LPAREN IDENTIFIER RPAREN SEMICOLON 
+            {
+              Object RESULT =null;
+		int nombreleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)).left;
+		int nombreright = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)).right;
+		String nombre = (String)((java_cup.runtime.Symbol) CUP$Parser$stack.elementAt(CUP$Parser$top-2)).value;
+		
+            GestorAutomatas.desc(nombre);
+        
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("funcion_desc",13, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-4)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
+            }
+          return CUP$Parser$result;
+
+          /*. . . . . . . . . . . . . . . . . . . .*/
+          case 21: // funcion_desc ::= DESC LPAREN STRING RPAREN SEMICOLON 
+            {
+              Object RESULT =null;
+		int nombreleft = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)).left;
+		int nombreright = ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-2)).right;
+		String nombre = (String)((java_cup.runtime.Symbol) CUP$Parser$stack.elementAt(CUP$Parser$top-2)).value;
+		
+            // Remover comillas del string
+            String nombreLimpio = nombre.substring(1, nombre.length() - 1);
+            GestorAutomatas.desc(nombreLimpio);
+        
+              CUP$Parser$result = parser.getSymbolFactory().newSymbol("funcion_desc",13, ((java_cup.runtime.Symbol)CUP$Parser$stack.elementAt(CUP$Parser$top-4)), ((java_cup.runtime.Symbol)CUP$Parser$stack.peek()), RESULT);
             }
           return CUP$Parser$result;
 

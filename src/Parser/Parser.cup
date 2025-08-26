@@ -2,6 +2,7 @@ package Parser;
 
 import java_cup.runtime.*;
 import Models.*;
+import Gestor.*;
 import java.util.*;
 
 // Código de acción que se ejecuta cuando hay un error de parsing
@@ -33,8 +34,11 @@ terminal EQUALS, LBRACE, RBRACE, LPAREN, RPAREN, LT, GT, SLASH;
 terminal COMMA, SEMICOLON, PIPE, ARROW;
 terminal String STRING, IDENTIFIER, NUMBER;
 terminal ERROR;
+// Nuevas funciones
+terminal VERAUTOMATAS, DESC;
 
 // Declaración de no terminales
+non terminal programa;
 non terminal AFD afd;
 non terminal String nombre_afd;
 non terminal List<String> conjunto_estados;
@@ -46,13 +50,27 @@ non terminal List<String> elementos;
 non terminal String elemento;
 non terminal transicion;
 non terminal opciones_transicion;
+// Nuevas funciones
+non terminal funcion_ver_automatas;
+non terminal funcion_desc;
 
 // Precedencia (si es necesaria)
 precedence left COMMA;
 precedence left PIPE;
 
 // Símbolo inicial
-start with afd;
+start with programa;
+
+// Programa puede contener AFDs o funciones
+programa ::= afd:a
+        {:
+            // Registrar el AFD en el gestor
+            GestorAutomatas.registrarAFD(a);
+            RESULT = a;
+        :}
+    | funcion_ver_automatas
+    | funcion_desc
+    ;
 
 // Reglas de producción
 afd ::= LT AFD nombre_afd:n GT
@@ -167,5 +185,24 @@ opciones_transicion ::= opciones_transicion:lista PIPE elemento:simbolo COMMA el
             ListaEnlazadaTransiciones lista = new ListaEnlazadaTransiciones();
             // lista.agregarTransicion(origen, simbolo, destino);
             RESULT = lista;
+        :}
+    ;
+
+// Reglas para las nuevas funciones
+funcion_ver_automatas ::= VERAUTOMATAS LPAREN RPAREN SEMICOLON
+        {:
+            GestorAutomatas.verAutomatas();
+        :}
+    ;
+
+funcion_desc ::= DESC LPAREN IDENTIFIER:nombre RPAREN SEMICOLON
+        {:
+            GestorAutomatas.desc(nombre);
+        :}
+    | DESC LPAREN STRING:nombre RPAREN SEMICOLON
+        {:
+            // Remover comillas del string
+            String nombreLimpio = nombre.substring(1, nombre.length() - 1);
+            GestorAutomatas.desc(nombreLimpio);
         :}
     ;

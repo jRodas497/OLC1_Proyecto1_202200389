@@ -12,6 +12,7 @@ public class Terminal {
   public static final int TRANSICIONES = 8;
   public static final int LT = 14;
   public static final int SEMICOLON = 18;
+  public static final int DESC = 26;
   public static final int RBRACE = 11;
   public static final int RPAREN = 13;
   public static final int T = 5;
@@ -20,6 +21,7 @@ public class Terminal {
   public static final int ERROR = 24;
   public static final int AFD = 2;
   public static final int N = 4;
+  public static final int VERAUTOMATAS = 25;
   public static final int LPAREN = 12;
   public static final int GT = 15;
   public static final int LBRACE = 10;
@@ -58,7 +60,9 @@ public class Terminal {
   "STRING",
   "IDENTIFIER",
   "NUMBER",
-  "ERROR"
+  "ERROR",
+  "VERAUTOMATAS",
+  "DESC"
   };
 }
 
