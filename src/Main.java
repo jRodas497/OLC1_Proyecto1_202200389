@@ -1,18 +1,30 @@
-
 import Models.AFD;
 import Models.Errores;
+import Vistas.MainView;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.io.BufferedReader;
+import java.io.StringReader;
+import Parser.Scanner;
+import Parser.Parser;
+import java_cup.runtime.Symbol;
 
 public class Main {
 
     public static void main(String[] args) {
+        // Hacer Pruebas en Consola de Inputs de Prueba
+
         // Lista de archivos a procesar
         String[] archivosAFD = {
-            "Inputs/afd_ejemplo.txt",
+            "Inputs/afd_comentarios_completos.txt"
+            //"Inputs/afd_con_comentarios.txt",
+            //"Inputs/afd_con_errores.txt",
+            //"Inputs/afd_ejemplo.txt",
+            //"Inputs/afd_errores_validacion.txt",
+            //"Inputs/afd_errores_transiciones_duplicadas.txt"
         };
 
         System.out.println("=".repeat(70));
@@ -26,6 +38,12 @@ public class Main {
         System.out.println("\n" + "=".repeat(70));
         System.out.println("PROCESAMIENTO COMPLETO");
         System.out.println("=".repeat(70));
+
+        try {
+            MainView.main(new String[0]);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -42,19 +60,26 @@ public class Main {
             String contenido = leerArchivoTexto(rutaArchivo);
 
             if (contenido != null && !contenido.trim().isEmpty()) {
-                // Crear AFD desde el contenido del archivo
-                AFD afd = new AFD(contenido);
+                // Procesar el contenido usando JFlex/CUP
+                Scanner scanner = new Scanner(new BufferedReader(new StringReader(contenido)));
+                Parser parser = new Parser(scanner);
+                Symbol resultado = parser.parse();
+                AFD afd = null;
+                if (resultado != null && resultado.value instanceof AFD) {
+                    afd = (AFD) resultado.value;
+                }
 
-                // Verificar si hubo errores durante el procesamiento
-                if (!Errores.hayErrores()) {
+                if (afd != null && !Errores.hayErrores()) {
                     System.out.println("? AFD procesado exitosamente");
                     mostrarInformacionAFD(afd);
-                } else {
+                } else if (afd != null) {
                     System.out.println("? Se encontraron errores al procesar el AFD:");
                     System.out.println("\nInformación parcial extraída:");
                     mostrarInformacionAFD(afd);
                     System.out.println("\nDetalles de errores encontrados:");
                     Errores.mostrarTodosLosErrores();
+                } else {
+                    System.err.println("? Error: No se pudo construir el AFD desde el parser.");
                 }
             } else {
                 System.err.println("? Error: El archivo está vacío o no se pudo leer.");

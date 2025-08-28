@@ -90,7 +90,6 @@ COMMENT_BLOCK = "/*"([^*]|"*"[^/])*"*/"
 {WHITESPACE}    { /* ignorar */ }
 {COMMENT_LINE}  { /* ignorar comentario de línea */                                         }
 {COMMENT_BLOCK} { /* ignorar comentario de bloque */                                        }
-\n              {yychar = 1;                                                                }
 
 // Cualquier otro carácter (error)
 .               { 
