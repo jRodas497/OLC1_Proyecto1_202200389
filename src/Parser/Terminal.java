@@ -8,53 +8,59 @@ package Parser;
 /** CUP generated class containing symbol constants. */
 public class Terminal {
   /* terminals */
-  public static final int PIPE = 19;
-  public static final int TRANSICIONES = 8;
-  public static final int LT = 14;
-  public static final int SEMICOLON = 18;
-  public static final int DESC = 26;
-  public static final int RBRACE = 11;
-  public static final int RPAREN = 13;
-  public static final int T = 5;
-  public static final int SLASH = 16;
-  public static final int IDENTIFIER = 22;
-  public static final int ERROR = 24;
+  public static final int PIPE = 22;
+  public static final int TRANSICIONES = 10;
+  public static final int MENOR = 16;
+  public static final int DESC = 29;
+  public static final int PYC = 20;
+  public static final int RBRACE = 13;
+  public static final int IGUAL = 11;
+  public static final int SLASH = 18;
+  public static final int T = 6;
+  public static final int IDENTIFIER = 25;
+  public static final int ERROR = 27;
+  public static final int P = 9;
   public static final int AFD = 2;
-  public static final int N = 4;
-  public static final int VERAUTOMATAS = 25;
-  public static final int LPAREN = 12;
-  public static final int GT = 15;
-  public static final int LBRACE = 10;
-  public static final int I = 6;
-  public static final int STRING = 21;
-  public static final int EQUALS = 9;
-  public static final int COMMA = 17;
-  public static final int NUMBER = 23;
-  public static final int NOMBRE = 3;
+  public static final int N = 5;
+  public static final int VERAUTOMATAS = 28;
+  public static final int LBRACE = 12;
+  public static final int AP = 3;
+  public static final int DP = 21;
+  public static final int I = 7;
+  public static final int STRING = 24;
+  public static final int COMA = 19;
+  public static final int NUMBER = 26;
+  public static final int MAYOR = 17;
+  public static final int NOMBRE = 4;
   public static final int EOF = 0;
-  public static final int A = 7;
-  public static final int ARROW = 20;
+  public static final int A = 8;
+  public static final int ARROW = 23;
   public static final int error = 1;
+  public static final int RPAR = 15;
+  public static final int LPAR = 14;
   public static final String[] terminalNames = new String[] {
   "EOF",
   "error",
   "AFD",
+  "AP",
   "NOMBRE",
   "N",
   "T",
   "I",
   "A",
+  "P",
   "TRANSICIONES",
-  "EQUALS",
+  "IGUAL",
   "LBRACE",
   "RBRACE",
-  "LPAREN",
-  "RPAREN",
-  "LT",
-  "GT",
+  "LPAR",
+  "RPAR",
+  "MENOR",
+  "MAYOR",
   "SLASH",
-  "COMMA",
-  "SEMICOLON",
+  "COMA",
+  "PYC",
+  "DP",
   "PIPE",
   "ARROW",
   "STRING",

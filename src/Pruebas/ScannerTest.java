@@ -1,6 +1,5 @@
 package Pruebas;
 
-
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -9,15 +8,10 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 import Parser.Scanner;
+import Parser.Terminal; // o import Parser.sym; según tu proyecto
 import java_cup.runtime.Symbol;
 
-// import Clases.Errores.ErrorLexico;
-// import Clases.Utilidades.Salida;
-// import java_cup.runtime.Symbol;
-// import Pruebas.Scanner;
-
 public class ScannerTest {
-    // Clase utilitaria interna para pruebas
     public static class Salida {
         public static List<String> tokens = new ArrayList<>();
         public static List<Integer> filas = new ArrayList<>();
@@ -25,7 +19,17 @@ public class ScannerTest {
         public static List<String> tipos = new ArrayList<>();
         public static List<String> salidaConsola = new ArrayList<>();
     }
-    public static void main(String content) throws Exception {
+
+    public static void main(String[] args) throws Exception {
+        // Analizar archivo de ejemplo
+        String contenido = readInput("Inputs/afd_ejemplo.txt"); // Cambia la ruta si lo necesitas
+        analizar(contenido);
+
+        // O analizar un string directamente:
+        // analizar("texto a analizar");
+    }
+
+    public static void analizar(String content) throws Exception {
         try {
             Scanner scanner = new Scanner(
                     new BufferedReader(
@@ -44,25 +48,13 @@ public class ScannerTest {
                     Salida.tokens.add(token.value.toString());
                     Salida.filas.add(token.left);
                     Salida.columnas.add(token.right);
-                    Salida.tipos.add(String.valueOf(token.sym));
+                    Salida.tipos.add(Terminal.terminalNames[token.sym]); // Si existe el arreglo terminalNames
                 }
             } while (token != null && token.value != null);
 
-            // for (ErrorLexico error : scanner.getErroresLexicos()) {
-            //     Salida.salidaConsola.add(error.toString());
-            // }
-
-            // Imprimir tokens encontrados
             System.out.println("Tokens encontrados:");
             for (int i = 0; i < Salida.tokens.size(); i++) {
                 System.out.println("Token: " + Salida.tokens.get(i) + ", Tipo: " + Salida.tipos.get(i) + ", Fila: " + Salida.filas.get(i) + ", Columna: " + Salida.columnas.get(i));
-            }
-            // Imprimir errores léxicos
-            if (!Salida.salidaConsola.isEmpty()) {
-                System.out.println("Errores léxicos:");
-                for (String err : Salida.salidaConsola) {
-                    System.out.println(err);
-                }
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -75,15 +67,14 @@ public class ScannerTest {
             FileInputStream fis = new FileInputStream(archivo);
             InputStreamReader isr = new InputStreamReader(fis,"UTF-8");
             BufferedReader br = new BufferedReader(isr);
-
-            String texto = "";
+            StringBuilder texto = new StringBuilder();
             String linea;
             while ((linea = br.readLine()) != null) {
-                texto += linea + "\n";
+                texto.append(linea).append("\n");
             }
             br.close();
             fis.close();
-            return texto;
+            return texto.toString();
         }
         catch(Exception e) {
             System.out.println(e);

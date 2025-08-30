@@ -1,4 +1,5 @@
 package Pruebas;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
@@ -9,7 +10,13 @@ import Parser.Parser;
 import Parser.Scanner;
 
 public class ParserTest {
-    public static void main(String content) throws Exception {
+    public static void main(String[] args) throws Exception {
+        // Si quieres analizar un archivo:
+        String contenido = readInput("Inputs/afd_ejemplo.txt"); 
+        analizar(contenido);
+    }
+
+    public static void analizar(String content) throws Exception {
         try {
             Scanner scanner = new Scanner(
                     new BufferedReader(

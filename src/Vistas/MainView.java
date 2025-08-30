@@ -1,15 +1,17 @@
 package Vistas;
 
 /*
-import Clases.Utilidades.Salida;
+
 import Pruebas.ParserTest;
 import Pruebas.ScannerTest;
 */
 
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
+import Models.Salida;
+
 import java.awt.*;
 import java.io.*;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 public class MainView {
     private JTextArea textArea1;
@@ -153,14 +155,14 @@ public class MainView {
         // reporte de errores
     }
 
-    /*private void executeTextAreaContent() {
+    private void executeTextAreaContent() {
         try {
             Salida.salidaConsola.clear();
 
             String content = textArea1.getText();
 
-            ScannerTest.main(content);
-                ParserTest.main(content);
+            //ScannerTest.main(content);
+              //  ParserTest.main(content);
 
             StringBuilder output = new StringBuilder();
             for (String line : Salida.salidaConsola) {
@@ -181,5 +183,5 @@ public class MainView {
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-    }*/
+    }
 }

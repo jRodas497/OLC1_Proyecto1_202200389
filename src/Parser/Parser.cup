@@ -5,35 +5,22 @@ import Models.*;
 import Gestor.*;
 import java.util.*;
 
-// Código de acción que se ejecuta cuando hay un error de parsing
-action code {:
-    
-:}
-
-// Código que se ejecuta al crear el parser
-parser code {:
-    
-    public void syntax_error(Symbol cur_token) {
-        String mensaje = "Error de sintaxis en línea " + (cur_token.left + 1) + 
-                        ", columna " + (cur_token.right + 1) + ": Token inesperado '" + cur_token.value + "'";
-        Errores.agregarErrorAFD(mensaje, "Parser CUP");
-        System.err.println(mensaje);
-    }
-    
-    public void unrecovered_syntax_error(Symbol cur_token) {
-        String mensaje = "Error de sintaxis irrecuperable en línea " + (cur_token.left + 1) + 
-                        ", columna " + (cur_token.right + 1);
-        Errores.agregarErrorAFD(mensaje, "Parser CUP");
-        System.err.println(mensaje);
-    }
+terminal DOLLAR, NUMERAL;
+parser code
+{:
+    // Codigo Java
 :}
 
 // Declaración de terminales (tokens)
-terminal AFD, NOMBRE, N, T, I, A, TRANSICIONES;
-terminal EQUALS, LBRACE, RBRACE, LPAREN, RPAREN, LT, GT, SLASH;
-terminal COMMA, SEMICOLON, PIPE, ARROW;
+terminal AFD, AP, NOMBRE, N, T, I, A,P, TRANSICIONES;
+terminal IGUAL, LBRACE, RBRACE, LPAR, RPAR, MENOR, MAYOR, SLASH;
+terminal COMA, PYC, DP, PIPE, ARROW, COM;
 terminal String STRING, IDENTIFIER, NUMBER;
+
+terminal AP, P, DOLLAR, NUMERAL, LPAR, RPAR;
+
 terminal ERROR;
+
 // Nuevas funciones
 terminal VERAUTOMATAS, DESC;
 
@@ -45,164 +32,123 @@ non terminal List<String> conjunto_estados;
 non terminal List<String> conjunto_alfabeto;
 non terminal String estado_inicial;
 non terminal List<String> estados_aceptacion;
-non terminal ListaEnlazadaTransiciones transiciones;
+non terminal List<Map<String, String>> transiciones;
 non terminal List<String> elementos;
 non terminal String elemento;
-non terminal transicion;
-non terminal opciones_transicion;
+non terminal List<Map<String, String>> transicion;
+non terminal List<Map<String, String>> opciones_transicion;
+
 // Nuevas funciones
 non terminal funcion_ver_automatas;
 non terminal funcion_desc;
 
 // Precedencia (si es necesaria)
-precedence left COMMA;
+precedence left COMA;
 precedence left PIPE;
 
 // Símbolo inicial
 start with programa;
 
 // Programa puede contener AFDs o funciones
-programa ::= afd:a
-        {:
-            // Registrar el AFD en el gestor
-            GestorAutomatas.registrarAFD(a);
-            RESULT = a;
-        :}
+programa ::= afd:a {}
     | funcion_ver_automatas
     | funcion_desc
-    ;
+;
 
-// Reglas de producción
-afd ::= LT AFD nombre_afd:n GT
-        N EQUALS LBRACE conjunto_estados:estados RBRACE SEMICOLON
-        T EQUALS LBRACE conjunto_alfabeto:alfabeto RBRACE SEMICOLON
-        I EQUALS LBRACE estado_inicial:inicial RBRACE SEMICOLON
-        A EQUALS LBRACE estados_aceptacion:aceptacion RBRACE SEMICOLON
-        TRANSICIONES transiciones:trans
-        LT SLASH AFD GT
+// =======================================================================================
+//                                  GRAMÁTICA PARA AFD
+// =======================================================================================
+
+afd ::= MENOR AFD nombre_afd:n MAYOR
+        N IGUAL LBRACE conjunto_estados:       estados     RBRACE PYC
+        T IGUAL LBRACE conjunto_alfabeto:      alfabeto    RBRACE PYC
+        I IGUAL LBRACE estado_inicial:         inicial     RBRACE PYC
+        A IGUAL LBRACE estados_aceptacion:     aceptacion  RBRACE PYC
+        TRANSICIONES    transiciones:          trans       MENOR SLASH AFD MAYOR
         {:
-            AFD resultado = new AFD();
-            resultado.setNombre(n);
+            // Crear el AFD con un mapa de transiciones vacío
+            AFD resultado = new AFD(n, inicial, new HashMap<>(), aceptacion);
             resultado.setEstados(estados);
             resultado.setAlfabeto(alfabeto);
-            resultado.setEstadoInicial(inicial);
             resultado.setEstadosAceptacion(aceptacion);
-            resultado.setTransiciones(trans);
-            
+            // Agregar transiciones usando el método de la clase
+            for (Map<String, String> t : trans) {
+                resultado.agregarTransicion(t.get("origen"), t.get("simbolo"), t.get("destino"));
+            }
             RESULT = resultado;
         :}
     ;
 
-nombre_afd ::= NOMBRE EQUALS STRING:s
-        {:
-            // Remover las comillas del string
-            String nombre = s.substring(1, s.length() - 1);
-            RESULT = nombre;
-        :}
-    ;
+nombre_afd ::= NOMBRE IGUAL COM IDENTIFIER:n COM {: RESULT = n; :}
+;
 
 // Reglas para los conjuntos específicos
 conjunto_estados ::= elementos:lista
-        {:
-            RESULT = lista;
-        :}
+        {: RESULT = lista; :}
     ;
 
 conjunto_alfabeto ::= elementos:lista
-        {:
-            RESULT = lista;
-        :}
+        {: RESULT = lista; :}
     ;
 
 estado_inicial ::= elemento:elem
-        {:
-            RESULT = elem;
-        :}
+        {: RESULT = elem; :}
     ;
 
 estados_aceptacion ::= elementos:lista
-        {:
-            RESULT = lista;
-        :}
+        {: RESULT = lista; :}
+// =============================
+// GRAMÁTICA PARA AP
+// =============================
+
+ap ::= MENOR AP nombre_ap:n MAYOR
+        N IGUAL LBRACE conjunto_estados:estados RBRACE PYC
+        T IGUAL LBRACE conjunto_alfabeto:alfabeto RBRACE PYC
+        P IGUAL LBRACE conjunto_pila:pila RBRACE PYC
+        I IGUAL LBRACE estado_inicial:inicial RBRACE PYC
+        A IGUAL LBRACE estados_aceptacion:aceptacion RBRACE PYC
+        TRANSICIONES transiciones_pila:trans MENOR SLASH AP MAYOR
+        { }
     ;
 
-elementos ::= elementos:lista COMMA elemento:elem
-        {:
-            lista.add(elem);
-            RESULT = lista;
-        :}
-    | elemento:elem
-        {:
-            List<String> lista = new ArrayList<>();
-            lista.add(elem);
-            RESULT = lista;
-        :}
+nombre_ap ::= NOMBRE IGUAL COM IDENTIFIER:n COM {: RESULT = n; :}
     ;
 
-elemento ::= IDENTIFIER:id
-        {:
-            RESULT = id;
-        :}
-    | NUMBER:num
-        {:
-            RESULT = num;
-        :}
+conjunto_pila ::= elementos:lista {: RESULT = lista; :}
     ;
 
-transiciones ::= transiciones:lista transicion:t
-        {:
-            // Agregar la nueva transición a la lista existente
-            if (t != null) {
-                // Aquí necesitaríamos agregar las transiciones de t a lista
-                // Esto depende de cómo esté implementada ListaEnlazadaTransiciones
-            }
-            RESULT = lista;
-        :}
-    | transicion:t
-        {:
-            ListaEnlazadaTransiciones lista = new ListaEnlazadaTransiciones();
-            // Agregar la transición t a la lista
-            RESULT = lista;
-        :}
+transiciones_pila ::= transiciones_pila:lista transicion_pila:t {: /* agregar t a lista */ RESULT = lista; :}
+    | transicion_pila:t {: /* crear lista con t */ RESULT = null; :}
     ;
 
-transicion ::= IDENTIFIER:origen ARROW opciones_transicion:opciones SEMICOLON
-        {:
-            // Las transiciones se construyeron en opciones_transicion
-            RESULT = opciones;
-        :}
+transicion_pila ::= IDENTIFIER:origen LPAR elemento:entrada RPAR ARROW LPAR elemento:tope RPAR COMA IDENTIFIER:destino DP LPAR elemento:apilar RPAR PYC
+        {: /* estructura de transición de pila */ :}
+    | transicion_pila PIPE LPAR elemento:entrada RPAR ARROW LPAR elemento:tope RPAR COMA IDENTIFIER:destino DP LPAR elemento:apilar RPAR PYC
+        {: /* estructura de transición de pila con opciones */ :}
+    ;
     ;
 
-opciones_transicion ::= opciones_transicion:lista PIPE elemento:simbolo COMMA elemento:destino
-        {:
-            // Agregar una nueva transición a la lista existente
-            // lista.agregarTransicion(origen, simbolo, destino);
-            RESULT = lista;
-        :}
-    | elemento:simbolo COMMA elemento:destino
-        {:
-            // Primera transición
-            ListaEnlazadaTransiciones lista = new ListaEnlazadaTransiciones();
-            // lista.agregarTransicion(origen, simbolo, destino);
-            RESULT = lista;
-        :}
+elementos ::= elementos:lista COMA elemento:elem {: lista.add(elem); RESULT = lista; :}
+        | elemento:elem {: List<String> lista = new ArrayList<>(); lista.add(elem); RESULT = lista; :}
     ;
 
-// Reglas para las nuevas funciones
-funcion_ver_automatas ::= VERAUTOMATAS LPAREN RPAREN SEMICOLON
-        {:
-            GestorAutomatas.verAutomatas();
-        :}
+elemento ::= IDENTIFIER:id {: RESULT = id; :}
+    | NUMBER:num {: RESULT = num; :}
+    | STRING:s {: RESULT = s; :}
     ;
 
-funcion_desc ::= DESC LPAREN IDENTIFIER:nombre RPAREN SEMICOLON
-        {:
-            GestorAutomatas.desc(nombre);
-        :}
-    | DESC LPAREN STRING:nombre RPAREN SEMICOLON
-        {:
-            // Remover comillas del string
-            String nombreLimpio = nombre.substring(1, nombre.length() - 1);
-            GestorAutomatas.desc(nombreLimpio);
-        :}
+transiciones ::= transiciones:lista transicion:t {: if (t != null) lista.addAll(t); RESULT = lista; :}
+    | transicion:t {: List<Map<String, String>> lista = new ArrayList<>(); if (t != null) lista.addAll(t); RESULT = lista; :}
+;
+
+transicion ::= IDENTIFIER:origen ARROW opciones_transicion:opciones PYC {: for (Map<String, String> t : opciones) t.put("origen", origen); RESULT = opciones; :}
+;
+
+opciones_transicion ::= opciones_transicion:lista PIPE elemento:simbolo COMA elemento:destino {: Map<String, String> t = new HashMap<>(); t.put("simbolo", simbolo); t.put("destino", destino); lista.add(t); RESULT = lista; :}
+    | elemento:simbolo COMA elemento:destino {: List<Map<String, String>> lista = new ArrayList<>(); Map<String, String> t = new HashMap<>(); t.put("simbolo", simbolo); t.put("destino", destino); lista.add(t); RESULT = lista; :}
     ;
+
+// =======================================================================================
+//                                 GRAMÁTICA PARA PILA
+// =======================================================================================
+
