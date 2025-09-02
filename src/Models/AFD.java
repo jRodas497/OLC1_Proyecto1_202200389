@@ -1,5 +1,4 @@
 package Models;
-
 import java.util.*;
 public class AFD {
     private String nombre;                      // Nombre del autómata

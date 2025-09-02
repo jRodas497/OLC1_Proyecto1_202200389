@@ -1,12 +1,7 @@
 package Vistas;
 
 
-import Pruebas.ParserTest;
-import Pruebas.ScannerTest;
-
-
 import Models.Salida;
-
 import java.awt.*;
 import java.io.*;
 import javax.swing.*;
@@ -160,8 +155,8 @@ public class MainView {
 
             String content = textArea1.getText();
 
-            ScannerTest.main(content);
-            ParserTest.main(content);
+            //ScannerTest.main(content);
+            //ParserTest.main(content);
 
             StringBuilder output = new StringBuilder();
             for (String line : Salida.salidaConsola) {

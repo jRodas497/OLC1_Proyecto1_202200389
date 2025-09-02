@@ -8,7 +8,7 @@ import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
 import Parser.Scanner;
-import Parser.Terminal; // o import Parser.sym; según tu proyecto
+import Parser.Terminal;
 import java_cup.runtime.Symbol;
 
 public class ScannerTest {
@@ -22,13 +22,10 @@ public class ScannerTest {
 
     public static void main(String content) throws Exception {
         // Analizar archivo de ejemplo
-        String contenido = readInput("Inputs/afd_ejemplo.txt"); // Cambia la ruta si lo necesitas
-        analizar(contenido);
-
-        // O analizar un string directamente:
-        // analizar("texto a analizar");
+        // String contenido = readInput("Inputs/afd_ejemplo.txt"); // Cambia la ruta si lo necesitas
+        // analizar(content);
     }
-
+/*
     public static void analizar(String content) throws Exception {
         try {
             Scanner scanner = new Scanner(
@@ -81,4 +78,5 @@ public class ScannerTest {
         }
         return "";
     }
+    */
 }
