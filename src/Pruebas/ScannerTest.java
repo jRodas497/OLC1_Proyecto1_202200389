@@ -20,7 +20,7 @@ public class ScannerTest {
         public static List<String> salidaConsola = new ArrayList<>();
     }
 
-    public static void main(String[] args) throws Exception {
+    public static void main(String content) throws Exception {
         // Analizar archivo de ejemplo
         String contenido = readInput("Inputs/afd_ejemplo.txt"); // Cambia la ruta si lo necesitas
         analizar(contenido);

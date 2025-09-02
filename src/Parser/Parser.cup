@@ -3,6 +3,7 @@ package Parser;
 import java_cup.runtime.*;
 import Models.*;
 import Gestor.*;
+import Salida.*;
 import java.util.*;
 
 terminal DOLLAR, NUMERAL;
@@ -97,9 +98,11 @@ estado_inicial ::= elemento:elem
 
 estados_aceptacion ::= elementos:lista
         {: RESULT = lista; :}
-// =============================
-// GRAMÁTICA PARA AP
-// =============================
+    ;
+
+// =======================================================================================
+//                                  GRAMÁTICA PARA AP
+// =======================================================================================
 
 ap ::= MENOR AP nombre_ap:n MAYOR
         N IGUAL LBRACE conjunto_estados:estados RBRACE PYC
@@ -149,6 +152,13 @@ opciones_transicion ::= opciones_transicion:lista PIPE elemento:simbolo COMA ele
     ;
 
 // =======================================================================================
-//                                 GRAMÁTICA PARA PILA
+//                                        ERRORES
 // =======================================================================================
 
+programa ::= error
+    {:
+        int linea = ((Symbol) RESULT).left;
+        int columna = ((Symbol) RESULT).right;
+        String token = ((Symbol) RESULT).value != null ? ((Symbol) RESULT).value.toString() : "Desconocido";
+        Salida.agregarError("Error de sintaxis: elemento inesperado o falta de separador", linea, columna, token);
+    :}

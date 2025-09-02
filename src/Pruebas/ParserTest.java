@@ -10,7 +10,7 @@ import Parser.Parser;
 import Parser.Scanner;
 
 public class ParserTest {
-    public static void main(String[] args) throws Exception {
+    public static void main(String args) throws Exception {
         // Si quieres analizar un archivo:
         String contenido = readInput("Inputs/afd_ejemplo.txt"); 
         analizar(contenido);

@@ -1,50 +1,60 @@
 package Models;
 
 import java.util.*;
-
 public class AFD {
     private String nombre;                      // Nombre del autómata
     private List<String> estados;               // N: Conjunto de estados
     private List<String> alfabeto;              // T: Alfabeto
     private String estadoInicial;               // I: Estado inicial
     private List<String> estadosAceptacion;     // A: Estados de aceptación
-    private Map<String, Map<String, String>> transiciones;
+    private List<Map<String, String>> transiciones;
 
-    // Constructor vacío para CUP
+    // Constructor
     public AFD(String nombre, String estadoInicial, Map<String, Map<String, String>> transiciones, List<String> estadosAceptacion) {
         this.nombre = nombre;
         this.estadoInicial = estadoInicial;
-        this.transiciones = transiciones;
+        this.transiciones = new ArrayList<>();
         this.estadosAceptacion = estadosAceptacion;
     }
 
     // Método para agregar una transición
     public void agregarTransicion(String origen, String simbolo, String destino) {
-        transiciones.computeIfAbsent(origen, k -> new HashMap<>()).put(simbolo, destino);
-    }
-
-    // Obtener el destino dado un estado y un símbolo
-    public String obtenerTransicion(String origen, String simbolo) {
-        Map<String, String> mapa = transiciones.get(origen);
-        if (mapa != null) {
-            return mapa.get(simbolo);
-        }
-        return null;
+        Map<String, String> transicion = new HashMap<>();
+        transicion.put("origen", origen);
+        transicion.put("simbolo", simbolo);
+        transicion.put("destino", destino);
+        transiciones.add(transicion);
     }
     
     // Validación básica (puedes expandirla según tus reglas)
     public void validarAFD() {
         if (estados == null || estados.isEmpty()) {
-            Errores.agregarErrorAFD("El conjunto de estados no puede estar vacío", "Validación AFD");
+            String msg = "[ERROR] El conjunto de estados no puede estar vacío";
+            Salida.agregarError(msg, 0, 0, "Estados");
+            Salida.salidaConsola.add(msg);
+        } else {
+            Salida.salidaConsola.add("[OK] Estados cargados:" + estados);
         }
         if (alfabeto == null || alfabeto.isEmpty()) {
-            Errores.agregarErrorAFD("El alfabeto no puede estar vacío", "Validación AFD");
+            String msg = "[ERROR] El alfabeto no puede estar vacío";
+            Salida.agregarError(msg, 0, 0, "Alfabeto");
+            Salida.salidaConsola.add(msg);
+        } else {
+            Salida.salidaConsola.add("[OK] Alfabeto cargado:" + alfabeto);
         }
         if (estadoInicial == null || estadoInicial.isEmpty() || !estados.contains(estadoInicial)) {
-            Errores.agregarErrorAFD("El estado inicial debe pertenecer al conjunto de estados", "Validación AFD");
+            String msg = "[ERROR] El estado inicial debe pertenecer al conjunto de estados";
+            Salida.agregarError(msg, 0, 0, "EstadoInicial");
+            Salida.salidaConsola.add(msg);
+        } else {
+            Salida.salidaConsola.add("[OK] Estado inicial cargado:" + estadoInicial);
         }
         if (estadosAceptacion == null || estadosAceptacion.isEmpty()) {
-            Errores.agregarErrorAFD("Debe haber al menos un estado de aceptación", "Validación AFD");
+            String msg = "[ERROR] Debe haber al menos un estado de aceptación";
+            Salida.agregarError(msg, 0, 0, "EstadosAceptacion");
+            Salida.salidaConsola.add(msg);
+        } else {
+            Salida.salidaConsola.add("[OK] Estados de aceptación cargados:" + estadosAceptacion);
         }
         validarAccesibilidadEstadosAceptacion();
     }
@@ -54,98 +64,121 @@ public class AFD {
         Set<String> estadosAlcanzables = new HashSet<>();
         estadosAlcanzables.add(estadoInicial);
 
+        Salida.salidaConsola.add("[INFO] Comenzando validación de accesibilidad a estados de aceptación...");
+        Salida.salidaConsola.add("\n[INFO] Estado inicial: " + estadoInicial);
+
         boolean cambios = true;
+        int iteracion = 0;
         while (cambios) {
             cambios = false;
             Set<String> nuevos = new HashSet<>();
-            for (String origen : transiciones.keySet()) {
-                if (estadosAlcanzables.contains(origen)) {
-                    for (String destino : transiciones.get(origen).values()) {
+            for (Map<String, String> trans : transiciones) {
+                String origen = trans.get("origen");
+                String destino = trans.get("destino");
+                    if (origen != null && destino != null && estadosAlcanzables.contains(origen)) {
                         if (!estadosAlcanzables.contains(destino)) {
                             nuevos.add(destino);
                             cambios = true;
+                            Salida.salidaConsola.add("[INFO] Iteración " + iteracion + ": Estado alcanzable encontrado: " + destino + " desde " + origen);
                         }
                     }
-                }
             }
             estadosAlcanzables.addAll(nuevos);
+            iteracion++;
         }
+
+        Salida.salidaConsola.add("[INFO] Estados alcanzables desde el estado inicial: " + estadosAlcanzables);
 
         boolean puedeAlcanzarAceptacion = false;
         for (String estadoAceptacion : estadosAceptacion) {
             if (estadosAlcanzables.contains(estadoAceptacion)) {
                 puedeAlcanzarAceptacion = true;
-                break;
+                Salida.salidaConsola.add("[OK] Estado de aceptación alcanzable: " + estadoAceptacion);
+            } else {
+                Salida.salidaConsola.add("[ADVERTENCIA] Estado de aceptación NO alcanzable: " + estadoAceptacion);
             }
         }
 
         if (!puedeAlcanzarAceptacion) {
             String mensaje = "Advertencia: No es posible alcanzar ningún estado de aceptación desde el estado inicial.";
-            System.out.println(mensaje);
-            Errores.agregarErrorAFD(mensaje, "Validación AFD");
+            Salida.agregarError(mensaje, 0, 0, "AccesibilidadAceptacion");
+            Salida.salidaConsola.add("[ADVERTENCIA] " + mensaje);
+        } else {
+            Salida.salidaConsola.add("[OK] Se puede alcanzar al menos un estado de aceptación desde el estado inicial.");
         }
     }
-    
-    // Getters
-    public String getNombre() {
-        return nombre;
-    }
-    
-    public List<String> getEstados() {
-        return estados;
-    }
-    
-    public List<String> getAlfabeto() {
-        return alfabeto;
-    }
-    
-    public String getEstadoInicial() {
-        return estadoInicial;
-    }
-    
-    public List<String> getEstadosAceptacion() {
-        return estadosAceptacion;
-    }
-    
-    public Map<String, Map<String, String>> getTransiciones() {
-        return transiciones;
+
+    // Obtener el destino dado un estado y un símbolo
+    public String obtenerTransicion(String origen, String simbolo) {
+        for (Map<String, String> transicion : transiciones) {
+            if (transicion.get("origen") != null && transicion.get("simbolo") != null) {
+                if (transicion.get("origen").equals(origen) && transicion.get("simbolo").equals(simbolo)) {
+                    return transicion.get("destino");
+                }
+            }
+        }
+        return null;
     }
 
-    // Métodos setter para CUP
-    public void setNombre(String nombre) {
-        this.nombre = nombre;
-    }
-    
-    public void setEstados(List<String> estados) {
-        this.estados = estados;
-    }
-    
-    public void setAlfabeto(List<String> alfabeto) {
-        this.alfabeto = alfabeto;
-    }
-    
-    public void setEstadoInicial(String estadoInicial) {
-        this.estadoInicial = estadoInicial;
-    }
-    
-    public void setEstadosAceptacion(List<String> estadosAceptacion) {
-        this.estadosAceptacion = estadosAceptacion;
-    }
-    
-    public void setTransiciones(Map<String, Map<String, String>> transiciones) {
-        this.transiciones = transiciones;
+    // Valida una cadena y agrega mensajes a salidaConsola
+    public boolean validarCadena(String cadena) {
+        String estadoActual = estadoInicial;
+        Salida.salidaConsola.add("[INFO] Validando cadena: " + cadena);
+        for (int i = 0; i < cadena.length(); i++) {
+            String simbolo = String.valueOf(cadena.charAt(i));
+
+            String estadoSiguiente = obtenerTransicion(estadoActual, simbolo);
+            
+            if (estadoSiguiente == null) {
+                String errorMsg = "[ERROR] No existe transición para estado '" + estadoActual + "' con símbolo '" + simbolo + "' en posición " + i;
+                Salida.salidaConsola.add(errorMsg);
+                Salida.agregarError(errorMsg, 0, i, simbolo);
+                return false;
+            } else {
+                Salida.salidaConsola.add("[OK] " + estadoActual + " --" + simbolo + "--> " + estadoSiguiente);
+                estadoActual = estadoSiguiente;
+            }
+        }
+        if (estadosAceptacion.contains(estadoActual)) {
+            Salida.salidaConsola.add("[OK] Cadena aceptada. Estado final: " + estadoActual);
+            return true;
+        } else {
+            String errorMsg = "[ERROR] Cadena rechazada. Estado final: " + estadoActual + " no es de aceptación.";
+            Salida.salidaConsola.add(errorMsg);
+            Salida.agregarError(errorMsg, 0, cadena.length(), "");
+            return false;
+        }
     }
 
+    // =======================================================================================
+    //                              FUNCIONES DE VERIFICACIÓN
+    // =======================================================================================
 
     // Formato de impresión de transiciones
     public void imprimirTransiciones() {
-        for (String origen : transiciones.keySet()) {
-            for (String simbolo : transiciones.get(origen).keySet()) {
-                String destino = transiciones.get(origen).get(simbolo);
-                System.out.println(origen + " --" + simbolo + "--> " + destino);
-            }
+        for (Map<String, String> transicion : transiciones) {
+            String origen = transicion.get("origen");
+            String simbolo = transicion.get("simbolo");
+            String destino = transicion.get("destino");
+            System.out.println(origen + " --" + simbolo + "--> " + destino);
         }
     }
+
+    // Getters
+    public String getNombre() { return nombre; }
+    public List<String> getEstados() { return estados; }
+    public List<String> getAlfabeto() { return alfabeto; }
+    public String getEstadoInicial() { return estadoInicial; }
+    public List<String> getEstadosAceptacion() { return estadosAceptacion; }
+    public List<Map<String, String>> getTransiciones() { return transiciones; }
+
+    // Setters
+    public void setNombre(String nombre) { this.nombre = nombre; }
+    public void setEstados(List<String> estados) { this.estados = estados; }
+    public void setAlfabeto(List<String> alfabeto) { this.alfabeto = alfabeto; }
+    public void setEstadoInicial(String estadoInicial) { this.estadoInicial = estadoInicial; }
+    public void setEstadosAceptacion(List<String> estadosAceptacion) { this.estadosAceptacion = estadosAceptacion; }
+    public void setTransiciones(List<Map<String, String>> transiciones) { this.transiciones = transiciones; }
     
     // Método info de AFD
     public void mostrarInformacion() {
