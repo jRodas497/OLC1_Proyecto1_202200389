@@ -4,7 +4,7 @@
 package Parser;
 import java_cup.runtime.Symbol;
 import java.util.ArrayList;
-//import Clases.Errores.ErrorLexico;
+import Models.ErrorLexico;
 
 import java_cup.runtime.*;
 
@@ -293,7 +293,13 @@ public class Scanner implements java_cup.runtime.Scanner {
 
   /* user code: */
     // Codigo Java
-
+    ArrayList<ErrorLexico> erroresLexicos = new ArrayList<>();
+    void addErrorLexico(int linea, int columna, String lexema){
+        erroresLexicos.add(new ErrorLexico(linea, columna, lexema));
+    }
+    public ArrayList<ErrorLexico> getErroresLexicos(){
+        return erroresLexicos;
+    }
 
 
   /**
@@ -666,8 +672,7 @@ public class Scanner implements java_cup.runtime.Scanner {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1: 
-            { System.err.println("Carácter ilegal en línea " + (yyline+1) + ", columna " + (yycolumn+1) + ": " + yytext());
-    return symbol(Terminal.ERROR);
+            { addErrorLexico(                            yyline, yychar, yytext());
             } 
             // fall through
           case 35: break;
@@ -677,117 +682,117 @@ public class Scanner implements java_cup.runtime.Scanner {
             // fall through
           case 36: break;
           case 3: 
-            { return symbol(Terminal.IDENTIFIER,        yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.IDENTIFIER,        yyline, yycolumn, yytext());
             } 
             // fall through
           case 37: break;
           case 4: 
-            { return symbol(Terminal.NUMBER,            yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.NUMBER,            yyline, yycolumn, yytext());
             } 
             // fall through
           case 38: break;
           case 5: 
-            { return symbol(Terminal.COM,               yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.COM,               yyline, yycolumn, yytext());
             } 
             // fall through
           case 39: break;
           case 6: 
-            { return symbol(Terminal.SLASH,             yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.SLASH,             yyline, yycolumn, yytext());
             } 
             // fall through
           case 40: break;
           case 7: 
-            { return symbol(Terminal.A,                 yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.A,                 yyline, yycolumn, yytext());
             } 
             // fall through
           case 41: break;
           case 8: 
-            { return symbol(Terminal.P,                 yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.P,                 yyline, yycolumn, yytext());
             } 
             // fall through
           case 42: break;
           case 9: 
-            { return symbol(Terminal.N,                 yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.N,                 yyline, yycolumn, yytext());
             } 
             // fall through
           case 43: break;
           case 10: 
-            { return symbol(Terminal.T,                 yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.T,                 yyline, yycolumn, yytext());
             } 
             // fall through
           case 44: break;
           case 11: 
-            { return symbol(Terminal.I,                 yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.I,                 yyline, yycolumn, yytext());
             } 
             // fall through
           case 45: break;
           case 12: 
-            { return symbol(Terminal.LPAR,              yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.LPAR,              yyline, yycolumn, yytext());
             } 
             // fall through
           case 46: break;
           case 13: 
-            { return symbol(Terminal.RPAR,              yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.RPAR,              yyline, yycolumn, yytext());
             } 
             // fall through
           case 47: break;
           case 14: 
-            { return symbol(Terminal.DOLLAR,            yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.DOLLAR,            yyline, yycolumn, yytext());
             } 
             // fall through
           case 48: break;
           case 15: 
-            { return symbol(Terminal.NUMERAL,           yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.NUMERAL,           yyline, yycolumn, yytext());
             } 
             // fall through
           case 49: break;
           case 16: 
-            { return symbol(Terminal.IGUAL,             yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.IGUAL,             yyline, yycolumn, yytext());
             } 
             // fall through
           case 50: break;
           case 17: 
-            { return symbol(Terminal.LBRACE,            yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.LBRACE,            yyline, yycolumn, yytext());
             } 
             // fall through
           case 51: break;
           case 18: 
-            { return symbol(Terminal.RBRACE,            yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.RBRACE,            yyline, yycolumn, yytext());
             } 
             // fall through
           case 52: break;
           case 19: 
-            { return symbol(Terminal.MENOR,             yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.MENOR,             yyline, yycolumn, yytext());
             } 
             // fall through
           case 53: break;
           case 20: 
-            { return symbol(Terminal.MAYOR,             yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.MAYOR,             yyline, yycolumn, yytext());
             } 
             // fall through
           case 54: break;
           case 21: 
-            { return symbol(Terminal.COMA,              yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.COMA,              yyline, yycolumn, yytext());
             } 
             // fall through
           case 55: break;
           case 22: 
-            { return symbol(Terminal.PYC,               yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.PYC,               yyline, yycolumn, yytext());
             } 
             // fall through
           case 56: break;
           case 23: 
-            { return symbol(Terminal.DP,                yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.DP,                yyline, yycolumn, yytext());
             } 
             // fall through
           case 57: break;
           case 24: 
-            { return symbol(Terminal.PIPE,              yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.PIPE,              yyline, yycolumn, yytext());
             } 
             // fall through
           case 58: break;
           case 25: 
-            { return symbol(Terminal.STRING,            yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.STRING,            yyline, yycolumn, yytext());
             } 
             // fall through
           case 59: break;
@@ -797,17 +802,17 @@ public class Scanner implements java_cup.runtime.Scanner {
             // fall through
           case 60: break;
           case 27: 
-            { return symbol(Terminal.AP,                yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.AP,                yyline, yycolumn, yytext());
             } 
             // fall through
           case 61: break;
           case 28: 
-            { return symbol(Terminal.ARROW,             yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.ARROW,             yyline, yycolumn, yytext());
             } 
             // fall through
           case 62: break;
           case 29: 
-            { return symbol(Terminal.AFD,               yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.AFD,               yyline, yycolumn, yytext());
             } 
             // fall through
           case 63: break;
@@ -817,22 +822,22 @@ public class Scanner implements java_cup.runtime.Scanner {
             // fall through
           case 64: break;
           case 31: 
-            { return symbol(Terminal.DESC,              yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.DESC,              yyline, yycolumn, yytext());
             } 
             // fall through
           case 65: break;
           case 32: 
-            { return symbol(Terminal.NOMBRE,            yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.NOMBRE,            yyline, yycolumn, yytext());
             } 
             // fall through
           case 66: break;
           case 33: 
-            { return symbol(Terminal.TRANSICIONES,      yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.TRANSICIONES,      yyline, yycolumn, yytext());
             } 
             // fall through
           case 67: break;
           case 34: 
-            { return symbol(Terminal.VERAUTOMATAS,      yyline, yycolumn, yytext());
+            { return new Symbol(Terminal.VERAUTOMATAS,      yyline, yycolumn, yytext());
             } 
             // fall through
           case 68: break;

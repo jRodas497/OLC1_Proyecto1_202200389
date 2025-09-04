@@ -6,6 +6,8 @@ import java.awt.*;
 import java.io.*;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import Pruebas.ParserTest;
+import Pruebas.ScannerTest;
 
 public class MainView {
     private JTextArea textArea1;
@@ -55,7 +57,7 @@ public class MainView {
         executeMenu.addMenuListener(new javax.swing.event.MenuListener() {
             @Override
             public void menuSelected(javax.swing.event.MenuEvent e) {
-                //executeTextAreaContent();
+                executeTextAreaContent();
             }
 
             @Override
@@ -155,8 +157,8 @@ public class MainView {
 
             String content = textArea1.getText();
 
-            //ScannerTest.main(content);
-            //ParserTest.main(content);
+            ScannerTest.main(content);
+            ParserTest.main(content);
 
             StringBuilder output = new StringBuilder();
             for (String line : Salida.salidaConsola) {

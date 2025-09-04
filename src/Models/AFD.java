@@ -1,19 +1,21 @@
 package Models;
 import java.util.*;
 public class AFD {
-    private String nombre;                      // Nombre del autómata
-    private List<String> estados;               // N: Conjunto de estados
-    private List<String> alfabeto;              // T: Alfabeto
-    private String estadoInicial;               // I: Estado inicial
-    private List<String> estadosAceptacion;     // A: Estados de aceptación
-    private List<Map<String, String>> transiciones;
+    private String                      nombre;                 // Nombre del autómata
+    private List<String>                estados;                // N: Conjunto de estados
+    private List<String>                alfabeto;               // T: Alfabeto
+    private String                      estadoInicial;          // I: Estado inicial
+    private List<String>                estadosAceptacion;      // A: Estados de aceptación
+    private List<Map<String, String>>   transiciones;           // Transiciones
 
     // Constructor
-    public AFD(String nombre, String estadoInicial, Map<String, Map<String, String>> transiciones, List<String> estadosAceptacion) {
+    public AFD(String nombre, String estadoInicial, List<Map<String, String>> transiciones, List<String> estadosAceptacion) {
         this.nombre = nombre;
         this.estadoInicial = estadoInicial;
-        this.transiciones = new ArrayList<>();
+        this.transiciones = transiciones != null ? transiciones : new ArrayList<>();
         this.estadosAceptacion = estadosAceptacion;
+        this.estados = new ArrayList<>();
+        this.alfabeto = new ArrayList<>();
     }
 
     // Método para agregar una transición

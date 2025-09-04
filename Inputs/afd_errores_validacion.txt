@@ -1,9 +1,0 @@
-<AFD Nombre="AFD_Errores_Estados_Alfabeto">
-N = {A, B, A, C-D, };
-T = {0, 1, 0, #, ab};
-I = {A};
-A = {C};
-Transiciones:
-A -> 0, B | 1, A;
-B -> 0, C | 1, A;
-</AFD>

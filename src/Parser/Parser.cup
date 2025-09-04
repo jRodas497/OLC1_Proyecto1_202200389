@@ -6,7 +6,13 @@ import java.util.*;
 
 parser code
 {:
-    // Codigo Java
+        public ArrayList<ErrorSintactico> erroresSintacticos = new ArrayList<>();
+        public void syntax_error(Symbol sym) {
+            erroresSintacticos.add(new ErrorSintactico(sym.left,sym.right,sym.value,Terminal.terminalNames[sym.sym]));
+        }
+        public void unrecovered_syntax_error(Symbol sym) throws java.lang.Exception {
+            erroresSintacticos.add(new ErrorSintactico("Error Sintáctico sin recuperar."));
+        }
 :}
 
 // Terminales Comunes
@@ -28,6 +34,7 @@ terminal VERAUTOMATAS, DESC;
 
 // Declaración de no terminales
 non terminal programa;
+non terminal String nombre_automata;
 non terminal String estado_inicial;
 non terminal List<String> estados_aceptacion;
 non terminal List<String> conjunto_alfabeto;
@@ -37,17 +44,15 @@ non terminal String elemento;
 
 // No terminales para AFD
 non terminal AFD afd;
-non terminal String nombre_afd;
 non terminal List<String> conjunto_estados;
-non terminal List<Map<String, String>> transiciones;
-non terminal List<Map<String, String>> transicion;
-non terminal List<Map<String, String>> opciones_transicion;
+non terminal List<Map<String, String>> transiciones_afd; // List<Map<String, String>>
+non terminal List<Map<String, String>> transicion_afd;
+non terminal List<Map<String, String>> opciones_transicion_afd;
 
 // No terminales para AP
 non terminal AP ap;
-non terminal String nombre_ap;
 non terminal List<String> conjunto_pila;
-non terminal List<Map<String, String>> transiciones_pila;
+non terminal List<Map<String, String>> transiciones_pila; // List<Map<String, String>>
 non terminal Map<String, String> transicion_pila;
 
 // Nuevas funciones
@@ -72,12 +77,12 @@ programa ::= afd:a {: RESULT = a; :}
 //                                  GRAMÁTICA PARA AFD
 // =======================================================================================
 
-afd ::= MENOR AFD nombre_afd:n MAYOR
+afd ::= MENOR AFD nombre_automata:n MAYOR
         N IGUAL LBRACE conjunto_estados:       estados     RBRACE PYC
         T IGUAL LBRACE conjunto_alfabeto:      alfabeto    RBRACE PYC
         I IGUAL LBRACE estado_inicial:         inicial     RBRACE PYC
         A IGUAL LBRACE estados_aceptacion:     aceptacion  RBRACE PYC
-        TRANSICIONES    transiciones:          trans       MENOR SLASH AFD MAYOR
+        TRANSICIONES    transiciones_afd:          trans       MENOR SLASH AFD MAYOR
         {:
             AFD resultado = new AFD(n, inicial, trans, aceptacion);
             resultado.setEstados(estados);
@@ -87,26 +92,14 @@ afd ::= MENOR AFD nombre_afd:n MAYOR
         :}
     ;
 
-nombre_afd ::= NOMBRE IGUAL COM IDENTIFIER:n COM {: RESULT = n; :}
-;
-
-elementos ::= elementos:lista COMA elemento:elem {: lista.add(elem); RESULT = lista; :}
-        | elemento:elem {: List<String> lista = new ArrayList<>(); lista.add(elem); RESULT = lista; :}
+transiciones_afd ::= transiciones_afd:lista transicion_afd:t {: if (t != null) lista.addAll(t); RESULT = lista; :}
+    | transicion_afd:t {: List<Map<String, String>> lista = new ArrayList<>(); if (t != null) lista.addAll(t); RESULT = lista; :}
     ;
 
-elemento ::= IDENTIFIER:id {: RESULT = id; :}
-    | NUMBER:num {: RESULT = num; :}
-    | STRING:s {: RESULT = s; :}
+transicion_afd ::= IDENTIFIER:origen ARROW opciones_transicion_afd:opciones PYC {: for (Map<String, String> t : opciones) t.put("origen", origen); RESULT = opciones; :}
     ;
 
-transiciones ::= transiciones:lista transicion:t {: if (t != null) lista.addAll(t); RESULT = lista; :}
-    | transicion:t {: List<Map<String, String>> lista = new ArrayList<>(); if (t != null) lista.addAll(t); RESULT = lista; :}
-    ;
-
-transicion ::= IDENTIFIER:origen ARROW opciones_transicion:opciones PYC {: for (Map<String, String> t : opciones) t.put("origen", origen); RESULT = opciones; :}
-    ;
-
-opciones_transicion ::= opciones_transicion:lista PIPE elemento:simbolo COMA elemento:destino {: Map<String, String> t = new HashMap<>(); t.put("simbolo", simbolo); t.put("destino", destino); lista.add(t); RESULT = lista; :}
+opciones_transicion_afd ::= opciones_transicion_afd:lista PIPE elemento:simbolo COMA elemento:destino {: Map<String, String> t = new HashMap<>(); t.put("simbolo", simbolo); t.put("destino", destino); lista.add(t); RESULT = lista; :}
     | elemento:simbolo COMA elemento:destino {: List<Map<String, String>> lista = new ArrayList<>(); Map<String, String> t = new HashMap<>(); t.put("simbolo", simbolo); t.put("destino", destino); lista.add(t); RESULT = lista; :}
     ;
 
@@ -114,7 +107,7 @@ opciones_transicion ::= opciones_transicion:lista PIPE elemento:simbolo COMA ele
 //                                  GRAMÁTICA PARA AP
 // =======================================================================================
 
-ap ::= MENOR AP nombre_ap:n MAYOR
+ap ::= MENOR AP nombre_automata:n MAYOR
         N IGUAL LBRACE conjunto_estados:estados RBRACE PYC
         T IGUAL LBRACE conjunto_alfabeto:alfabeto RBRACE PYC
         P IGUAL LBRACE conjunto_pila:pila RBRACE PYC
@@ -129,9 +122,6 @@ ap ::= MENOR AP nombre_ap:n MAYOR
             resultado.setTransiciones(trans);
             RESULT = resultado;
         :}
-    ;
-
-nombre_ap ::= NOMBRE IGUAL COM IDENTIFIER:n COM {: RESULT = n; :}
     ;
 
 conjunto_pila ::= elementos:lista {: RESULT = lista; :}
@@ -151,10 +141,10 @@ transicion_pila ::= IDENTIFIER:origen LPAR elemento:entrada RPAR ARROW LPAR elem
             trans.put("apilar", apilar);
             RESULT = trans;
         :}
-    | transicion_pila PIPE LPAR elemento:entrada RPAR ARROW LPAR elemento:tope RPAR COMA IDENTIFIER:destino DP LPAR elemento:apilar RPAR PYC
+    | transicion_pila:prev PIPE LPAR elemento:entrada RPAR ARROW LPAR elemento:tope RPAR COMA IDENTIFIER:destino DP LPAR elemento:apilar RPAR PYC
             {: 
                 Map<String, String> trans = new HashMap<>();
-                trans.putAll(transicion_pila); // copia la anterior
+                trans.putAll(prev); // copia la anterior
                 trans.put("entrada", entrada);
                 trans.put("tope", tope);
                 trans.put("destino", destino);
@@ -164,6 +154,10 @@ transicion_pila ::= IDENTIFIER:origen LPAR elemento:entrada RPAR ARROW LPAR elem
     ;
 
 // Reglas para los conjuntos compartidos
+
+nombre_automata ::= NOMBRE IGUAL COM IDENTIFIER:n COM 
+        {: RESULT = n; :}
+    ;
 
 conjunto_estados ::= elementos:lista
         {: RESULT = lista; :}
@@ -181,14 +175,11 @@ estados_aceptacion ::= elementos:lista
         {: RESULT = lista; :}
     ;
 
-// =======================================================================================
-//                                        ERRORES
-// =======================================================================================
+elementos ::= elementos:lista COMA elemento:elem {: lista.add(elem); RESULT = lista; :}
+        | elemento:elem {: List<String> lista = new ArrayList<>(); lista.add(elem); RESULT = lista; :}
+    ;
 
-programa ::= error
-    {:
-        int linea = ((Symbol) RESULT).left;
-        int columna = ((Symbol) RESULT).right;
-        String token = ((Symbol) RESULT).value != null ? ((Symbol) RESULT).value.toString() : "Desconocido";
-        Salida.agregarError("Error de sintaxis: elemento inesperado o falta de separador", linea, columna, token);
-    :}
+elemento ::= IDENTIFIER:id {: RESULT = id; :}
+    | NUMBER:num {: RESULT = num; :}
+    | STRING:s {: RESULT = s; :}
+    ;

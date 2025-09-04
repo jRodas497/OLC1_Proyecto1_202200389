@@ -10,22 +10,15 @@ import java.util.List;
 import Parser.Scanner;
 import Parser.Terminal;
 import java_cup.runtime.Symbol;
+import Models.Salida;
+import Models.*;
 
 public class ScannerTest {
-    public static class Salida {
-        public static List<String> tokens = new ArrayList<>();
-        public static List<Integer> filas = new ArrayList<>();
-        public static List<Integer> columnas = new ArrayList<>();
-        public static List<String> tipos = new ArrayList<>();
-        public static List<String> salidaConsola = new ArrayList<>();
-    }
 
     public static void main(String content) throws Exception {
-        // Analizar archivo de ejemplo
-        // String contenido = readInput("Inputs/afd_ejemplo.txt"); // Cambia la ruta si lo necesitas
-        // analizar(content);
+        analizar(content);
     }
-/*
+
     public static void analizar(String content) throws Exception {
         try {
             Scanner scanner = new Scanner(
@@ -49,9 +42,12 @@ public class ScannerTest {
                 }
             } while (token != null && token.value != null);
 
-            System.out.println("Tokens encontrados:");
             for (int i = 0; i < Salida.tokens.size(); i++) {
+            System.out.println("\n Tokens encontrados:");
                 System.out.println("Token: " + Salida.tokens.get(i) + ", Tipo: " + Salida.tipos.get(i) + ", Fila: " + Salida.filas.get(i) + ", Columna: " + Salida.columnas.get(i));
+            }
+            for (ErrorLexico error : scanner.getErroresLexicos()) {
+                Salida.salidaConsola.add(error.toString());
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -78,5 +74,4 @@ public class ScannerTest {
         }
         return "";
     }
-    */
 }

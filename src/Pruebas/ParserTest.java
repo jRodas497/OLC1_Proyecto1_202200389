@@ -1,22 +1,33 @@
 package Pruebas;
 
+import Parser.Parser;
+import Parser.Scanner;
+import java.io.BufferedReader;
+import java.io.FileInputStream;
+import java.io.File;
+import java.io.InputStreamReader;
+import java.io.StringReader;
+import Models.Salida;
+
 public class ParserTest {
     public static void main(String content) throws Exception {
-        // Si quieres analizar un archivo:
-        // String contenido = readInput("Inputs/afd_ejemplo.txt"); 
-        // analizar(content);
+        analizar(content);
     }
-/*
+
     public static void analizar(String content) throws Exception {
         try {
-            Scanner scanner = new Scanner(
-                    new BufferedReader(
-                            new StringReader(content)
-                    )
-            );
+            Scanner scanner;
+            scanner = new Scanner(new BufferedReader(new StringReader(content)));
             Parser parser = new Parser(scanner);
             parser.parse();
-            System.out.println("Parseo exitoso (no se ejecutan instrucciones, solo análisis sintáctico)");
+
+            String salida = "";
+
+            for (String instr : Salida.salidaConsola) {
+                salida += instr.toString() + "\n";
+            }
+
+            System.out.println("Parseo exitoso");
         } catch (Exception e) {
             System.err.println("Syntax error at character on input");
             e.printStackTrace();
@@ -44,5 +55,4 @@ public class ParserTest {
         }
         return "";
     }
-        */
 }

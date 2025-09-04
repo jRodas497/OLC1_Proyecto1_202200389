@@ -2,28 +2,23 @@ package Models;
 import java.util.*;
 
 public class AP {
-    private String          nombre;
-    private List<String>    estados;                // N: Conjunto de estados
-    private List<String>    alfabeto;               // T: Alfabeto de entrada
-    private List<String>    simbolosPila;           // P: Símbolos de pila
-    private String          estadoInicial;          // I: Estado inicial
-    private List<String>    estadosAceptacion;      // A: Estados de aceptación
-
-    // Cada transición es un Map con: origen, entrada, tope, destino, apilar
-    private List<Map<String, String>> transiciones;
+    private String          nombre;                     // Nombre del autómata
+    private List<String>    estados;                    // N: Conjunto de estados
+    private List<String>    alfabeto;                   // T: Alfabeto de entrada
+    private List<String>    simbolosPila;               // P: Símbolos de pila
+    private String          estadoInicial;              // I: Estado inicial
+    private List<String>    estadosAceptacion;          // A: Estados de aceptación
+    private List<Map<String, String>> transiciones;     // Transiciones
 
     public AP(String nombre, String estadoInicial, List<String> estadosAceptacion) {
         this.nombre = nombre;
-        this.estadoInicial = estadoInicial;
-        this.estadosAceptacion = estadosAceptacion;
         this.estados = new ArrayList<>();
         this.alfabeto = new ArrayList<>();
         this.simbolosPila = new ArrayList<>();
+        this.estadoInicial = estadoInicial;
+        this.estadosAceptacion = estadosAceptacion;        
         this.transiciones = new ArrayList<>();
     }
-
-    // Métodos para agregar elementos
-    
 
     // Agregar una transición
     public void agregarTransicion(String origen, String entrada, String tope, String destino, String apilar) {
@@ -42,8 +37,9 @@ public class AP {
         for (Map<String, String> t : transiciones) {
             String clave = t.get("origen") + "|" + t.get("entrada") + "|" + t.get("tope");
             if (transicionesUnicas.contains(clave)) {
-                System.out.println("Ambigüedad: ya existe una transición para " + clave);
-                // Puedes agregar manejo de errores aquí
+                String errorMsg = "[ERROR] Ambigüedad: ya existe una transición para " + clave;
+                Salida.salidaConsola.add(errorMsg);
+                Salida.agregarError(errorMsg, 0, 0, clave);
             } else {
                 transicionesUnicas.add(clave);
             }
@@ -59,6 +55,9 @@ public class AP {
                 }
             }
         }
+        String errorMsg = "[ERROR] No existe transición para estado '" + estado + "' con entrada '" + entrada + "' y tope '" + tope + "'.";
+        Salida.salidaConsola.add(errorMsg);
+        Salida.agregarError(errorMsg, 0, 0, entrada);
         return null;
     }
 
