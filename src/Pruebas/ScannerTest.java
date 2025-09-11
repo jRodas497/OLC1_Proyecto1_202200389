@@ -7,10 +7,11 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
-import Parser.Scanner;
-import Parser.Terminal;
+
+import Generadores.Scanner;
+import Generadores.Terminal;
 import java_cup.runtime.Symbol;
-import Models.*;
+// import Models.*;
 
 public class ScannerTest {
 

@@ -5,18 +5,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 import Models.Errores.ErrorSintactico;
-import Models.Abstractas.Instruccion;
-import Models.Instrucciones.GuardarAutomata;
-import Models.Instrucciones.VerAutomatas;
-import Models.Instrucciones.Descripcion;
 
-import Models.Objetos.Regla;
-import Models.Objetos.Transicion;
-import Models.Objetos.CuerpoAFD;
-import Models.Objetos.CuerpoAP
 
 parser code
-{:
+{: 
         // Errores Sintácticos
         public ArrayList<ErrorSintactico> erroresSintacticos = new ArrayList<>();
         public void syntax_error(Symbol sym) {
@@ -27,7 +19,8 @@ parser code
             erroresSintacticos.add(new ErrorSintactico("Error Sintáctico sin recuperar."));
         }
 
-        public static ArrayList<Instruccion> instrucciones;
+        // Puedes definir aquí un entorno global si lo necesitas
+        // public static Entorno entornoGlobal = new Entorno("global");
 :}
 
 // Terminales Comunes
@@ -49,13 +42,14 @@ terminal VERAUTOMATAS, DESC;
 
 // Declaración de no terminales
 non terminal programa;
+non terminal lista_instrucciones;
+non terminal instruccion;
 non terminal String nombre_automata;
 non terminal String estado_inicial;
 non terminal List<String> estados_aceptacion;
 non terminal List<String> conjunto_alfabeto;
 non terminal List<String> elementos;
 non terminal String elemento;
-
 
 // No terminales para AFD
 non terminal AFD afd;
@@ -80,39 +74,34 @@ precedence left COMA;
 precedence left PIPE;
 
 // Símbolo inicial
-non terminal ArrayList<Instruccion> INSTRUCCIONES;
-non terminal Instruccion INSTRUCCION;
-
 start with programa;
 
-programa ::= INSTRUCCIONES:lista {: instrucciones = lista; :} ;
+programa ::= lista_instrucciones;
 
-INSTRUCCIONES ::= INSTRUCCIONES:lista INSTRUCCION:instruccion   {: lista.add(instruccion); RESULT = lista; :}
-            | INSTRUCCION:instruccion                           {: RESULT = new ArrayList<>(Arrays.asList(instruccion)); :} ;
+lista_instrucciones ::= /* vacío */
+                     | lista_instrucciones instruccion
+                     ;
 
-INSTRUCCION ::= afd:afd                         {: RESULT = afd; :}
-            | funcion_ver_automatas:funcion     {: RESULT = funcion; :}
-            | funcion_desc:descripcion          {: RESULT = descripcion; :}
-            | funcion_ejecutar_cadena:ejecutar  {: RESULT = ejecutar; :}
-            | ap:ap                             {: RESULT = ap; :}
-            | error ;
+instruccion ::= afd:afd                           {: RESULT = afd; :}
+            |   funcion_ver_automatas:funcion     {: RESULT = funcion; :}
+            |   funcion_desc:descripcion          {: RESULT = descripcion; :}
+            |   funcion_ejecutar_cadena:ejecutar  {: RESULT = ejecutar; :}
+            |   ap:ap                             {: RESULT = ap; :}
+             ;
 
 // =======================================================================================
 //                                  GRAMÁTICA PARA AFD
 // =======================================================================================
 
-afd ::= MENOR AFD nombre_automata:n MAYOR
-        N IGUAL LBRACE conjunto_estados:       estados     RBRACE PYC
-        T IGUAL LBRACE conjunto_alfabeto:      alfabeto    RBRACE PYC
-        I IGUAL LBRACE estado_inicial:         inicial     RBRACE PYC
-        A IGUAL LBRACE estados_aceptacion:     aceptacion  RBRACE PYC
-        TRANSICIONES    transiciones_afd:          trans       MENOR SLASH AFD MAYOR
+afd ::= MENOR AFD nombre_automata:              n           MAYOR
+        N IGUAL LBRACE conjunto_estados:        estados     RBRACE PYC
+        T IGUAL LBRACE conjunto_alfabeto:       alfabeto    RBRACE PYC
+        I IGUAL LBRACE estado_inicial:          inicial     RBRACE PYC
+        A IGUAL LBRACE estados_aceptacion:      aceptacion  RBRACE PYC
+        TRANSICIONES    transiciones_afd:       trans       MENOR SLASH AFD MAYOR
         {:
-            AFD resultado = new AFD(n, inicial, trans, aceptacion);
-            resultado.setEstados(estados);
-            resultado.setAlfabeto(alfabeto);
-            resultado.setEstadosAceptacion(aceptacion);
-            RESULT = resultado;
+            AFD automata = new AFD(n, estados, alfabeto, inicial, aceptacion, trans);
+            RESULT = automata;
         :}
     ;
 
