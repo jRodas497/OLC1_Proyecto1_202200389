@@ -10,7 +10,6 @@ import java.util.List;
 import Parser.Scanner;
 import Parser.Terminal;
 import java_cup.runtime.Symbol;
-import Models.Salida;
 import Models.*;
 
 public class ScannerTest {
@@ -22,11 +21,11 @@ public class ScannerTest {
     public static void analizar(String content) throws Exception {
         try {
             Scanner scanner = new Scanner(
-                    new BufferedReader(
+                    new BufferedReader( 
                             new StringReader(content)
                     )
             );
-            Symbol token;
+            Symbol token = null;
             Salida.tokens.clear();
             Salida.filas.clear();
             Salida.columnas.clear();

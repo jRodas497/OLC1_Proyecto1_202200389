@@ -4,8 +4,8 @@
 package Parser;
 import java_cup.runtime.Symbol;
 import java.util.ArrayList;
-import Models.ErrorLexico;
 
+import Models.ErrorLexico;
 import java_cup.runtime.*;
 
 

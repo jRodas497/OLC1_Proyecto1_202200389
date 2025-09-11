@@ -1,0 +1,97 @@
+// === 1. Package e imports ===
+package Parser;
+import java_cup.runtime.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import Models.Abstractas.Instruccion;
+import Models.Instrucciones.GuardarAutomata;
+import Models.Instrucciones.VerAutomatas;
+import Models.Instrucciones.Descripcion;
+import Models.Objetos.Regla;
+import Models.Objetos.Transicion;
+import Models.Objetos.CuerpoAFD;
+import Models.Errores.ErrorSintactico;
+
+// === configuración ===
+parser code
+{:
+    public ArrayList<ErrorSintactico> erroresSintacticos = new ArrayList<>();
+    public void syntax_error(Symbol sym) {
+        erroresSintacticos.add(new ErrorSintactico(sym.left,sym.right,sym.value,Terminal.terminalNames[sym.sym]));
+    }
+    public void unrecovered_syntax_error(Symbol sym) throws java.lang.Exception {
+        erroresSintacticos.add(new ErrorSintactico("Error Sintáctico sin recuperar."));
+    }
+    public static ArrayList<Instruccion> instrucciones;
+:}
+
+// === terminales ===
+terminal String NUMBER, IDENTIFIER, STRING, IGUAL, LBRACE, RBRACE, TRANSICIONES, MENOR, MAYOR, COMA, PYC, PIPE, ARROW, DP, SLASH, AFD, NOMBRE, VER_AUTOMATAS, DESC, LPAR, RPAR;
+
+// === no terminales ===
+non terminal INICIO;
+non terminal ArrayList<Instruccion> INSTRUCCIONES;
+non terminal Instruccion INSTRUCCION;
+non terminal GuardarAutomata AFD_DECL;
+non terminal CuerpoAFD CUERPO_AFD;
+non terminal String APERTURA_AFD;
+non terminal String CIERRE_AFD;
+non terminal ArrayList<Regla> REGLAS;
+non terminal Regla REGLA;
+non terminal ArrayList<String> ELEMENTOS;
+non terminal String ELEMENTO;
+non terminal ArrayList<Transicion> TRANSICIONES_LIST;
+non terminal Transicion TRANSICION;
+non terminal VerAutomatas VER_AUTOMATA;
+non terminal Descripcion DESCRIPCION_ATM;
+
+// === Gramatica ===
+start with INICIO;
+
+// INICIO DE LA GRAMATICA
+INICIO ::= INSTRUCCIONES:lista {: instrucciones = lista; :} ;
+
+INSTRUCCIONES ::= INSTRUCCIONES:lista INSTRUCCION:instruccion {: RESULT = lista; RESULT.add(instruccion); :}
+               | INSTRUCCION:instruccion {: RESULT = new ArrayList<>(Arrays.asList(instruccion)); :} ;
+
+INSTRUCCION ::= AFD_DECL:afd {: RESULT = afd; :}
+              | VER_AUTOMATA:funcion {: RESULT = funcion; :}
+              | DESCRIPCION_ATM:descripcion {: RESULT = descripcion; :}
+              | error ;
+
+AFD_DECL ::= APERTURA_AFD:nombre CUERPO_AFD:cuerpo CIERRE_AFD {: RESULT = new GuardarAutomata(nombre, "AFD", cuerpo); :};
+
+APERTURA_AFD ::= MENOR AFD NOMBRE IGUAL STRING:nombreAFD MAYOR {: RESULT = nombreAFD; :};
+CIERRE_AFD ::= MENOR SLASH AFD MAYOR;
+
+CUERPO_AFD ::= REGLAS:reglas TRANSICIONES DP TRANSICIONES_LIST:transiciones {: RESULT = new CuerpoAFD(reglas, transiciones); :} ;
+
+// REGLAS (Estados, alfabeto, estado inicial, estados de aceptación)
+REGLAS ::= REGLAS:lista REGLA:regla {: RESULT = lista; lista.add(regla); :}
+         | REGLA:regla {: RESULT = new ArrayList<>(Arrays.asList(regla)); :} ;
+
+REGLA ::= IDENTIFIER:id IGUAL LBRACE ELEMENTOS:elementos RBRACE PYC {: RESULT = new Regla(id, elementos); :} ;
+
+ELEMENTOS ::= ELEMENTOS:lista COMA ELEMENTO:elemento {: RESULT = lista; RESULT.add(elemento); :}
+            | ELEMENTO:elemento {: RESULT = new ArrayList<>(Arrays.asList(elemento)); :} ;
+
+// TRANSICIONES
+TRANSICIONES_LIST ::= TRANSICIONES_LIST:lista TRANSICION:transicion {: RESULT = lista; RESULT.add(transicion); :}
+                    | TRANSICION:transicion {: RESULT = new ArrayList<>(Arrays.asList(transicion)); :} ;
+
+TRANSICION ::= IDENTIFIER:origen ARROW ELEMENTO:simbolo COMA IDENTIFIER:destino PYC
+            {:
+                Transicion transicion = new Transicion(origen);
+                transicion.agregarTransicion(simbolo, destino);
+                RESULT = transicion;
+            :} ;
+
+// ELEMENTOS
+ELEMENTO ::= IDENTIFIER:elemento {: RESULT = elemento; :}
+           | NUMBER:elemento {: RESULT = elemento; :}
+           | STRING:elemento {: RESULT = elemento; :}
+           ;
+
+// FUNCIONES DEL SISTEMA
+VER_AUTOMATA ::= VER_AUTOMATAS LPAR RPAR PYC {: RESULT = new VerAutomatas(); :} ;
+DESCRIPCION_ATM ::= DESC LPAR IDENTIFIER:id RPAR PYC {: RESULT = new Descripcion(id); :} ;

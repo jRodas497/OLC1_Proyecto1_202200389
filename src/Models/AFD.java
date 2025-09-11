@@ -1,5 +1,6 @@
 package Models;
 import java.util.*;
+
 public class AFD {
     private String                      nombre;                 // Nombre del autómata
     private List<String>                estados;                // N: Conjunto de estados

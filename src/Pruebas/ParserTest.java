@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import Models.Salida;
+import Models.Abstractas.Instruccion;
 
 public class ParserTest {
     public static void main(String content) throws Exception {
@@ -21,10 +22,25 @@ public class ParserTest {
             Parser parser = new Parser(scanner);
             parser.parse();
 
-            String salida = "";
+            String salida_ = "";
 
-            for (String instr : Salida.salidaConsola) {
-                salida += instr.toString() + "\n";
+            for (Instruccion instruccion : parser.instrucciones) {
+                try {
+                    //instruccion.ejecutar(global);
+                    for (String salida : Salida.salidaConsola) {
+                        salida_ += salida + "\n";
+                    }
+                    Salida.salidaConsola.clear();
+                } catch (Exception e) {
+                    System.out.println(e);
+                }
+            }
+
+            System.out.println("Salida:");
+            System.out.println(salida_);
+            System.out.println("Errores Sintácticos:");
+            for (int i = 0; i < parser.erroresSintacticos.size(); i++) {
+                System.out.println(parser.erroresSintacticos.get(i));
             }
 
             System.out.println("Parseo exitoso");

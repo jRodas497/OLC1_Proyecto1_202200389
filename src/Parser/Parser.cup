@@ -1,18 +1,33 @@
 package Parser;
 
 import java_cup.runtime.*;
-import Models.*;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+
+import Models.Errores.ErrorSintactico;
+import Models.Abstractas.Instruccion;
+import Models.Instrucciones.GuardarAutomata;
+import Models.Instrucciones.VerAutomatas;
+import Models.Instrucciones.Descripcion;
+
+import Models.Objetos.Regla;
+import Models.Objetos.Transicion;
+import Models.Objetos.CuerpoAFD;
+import Models.Objetos.CuerpoAP
 
 parser code
 {:
+        // Errores Sintácticos
         public ArrayList<ErrorSintactico> erroresSintacticos = new ArrayList<>();
         public void syntax_error(Symbol sym) {
             erroresSintacticos.add(new ErrorSintactico(sym.left,sym.right,sym.value,Terminal.terminalNames[sym.sym]));
         }
+        // Método para errores sin recuperación
         public void unrecovered_syntax_error(Symbol sym) throws java.lang.Exception {
             erroresSintacticos.add(new ErrorSintactico("Error Sintáctico sin recuperar."));
         }
+
+        public static ArrayList<Instruccion> instrucciones;
 :}
 
 // Terminales Comunes
@@ -45,33 +60,42 @@ non terminal String elemento;
 // No terminales para AFD
 non terminal AFD afd;
 non terminal List<String> conjunto_estados;
-non terminal List<Map<String, String>> transiciones_afd; // List<Map<String, String>>
+non terminal List<Map<String, String>> transiciones_afd;
 non terminal List<Map<String, String>> transicion_afd;
 non terminal List<Map<String, String>> opciones_transicion_afd;
 
 // No terminales para AP
 non terminal AP ap;
 non terminal List<String> conjunto_pila;
-non terminal List<Map<String, String>> transiciones_pila; // List<Map<String, String>>
+non terminal List<Map<String, String>> transiciones_pila;
 non terminal Map<String, String> transicion_pila;
 
 // Nuevas funciones
 non terminal funcion_ver_automatas;
 non terminal funcion_desc;
+non terminal funcion_ejecutar_cadena;
 
 // Precedencia (si es necesaria)
 precedence left COMA;
 precedence left PIPE;
 
 // Símbolo inicial
+non terminal ArrayList<Instruccion> INSTRUCCIONES;
+non terminal Instruccion INSTRUCCION;
+
 start with programa;
 
-// Programa puede contener AFDs o funciones
-programa ::= afd:a {: RESULT = a; :}
-    | ap:a {: RESULT = a; :}
-    | funcion_ver_automatas
-    | funcion_desc
-;
+programa ::= INSTRUCCIONES:lista {: instrucciones = lista; :} ;
+
+INSTRUCCIONES ::= INSTRUCCIONES:lista INSTRUCCION:instruccion   {: lista.add(instruccion); RESULT = lista; :}
+            | INSTRUCCION:instruccion                           {: RESULT = new ArrayList<>(Arrays.asList(instruccion)); :} ;
+
+INSTRUCCION ::= afd:afd                         {: RESULT = afd; :}
+            | funcion_ver_automatas:funcion     {: RESULT = funcion; :}
+            | funcion_desc:descripcion          {: RESULT = descripcion; :}
+            | funcion_ejecutar_cadena:ejecutar  {: RESULT = ejecutar; :}
+            | ap:ap                             {: RESULT = ap; :}
+            | error ;
 
 // =======================================================================================
 //                                  GRAMÁTICA PARA AFD
@@ -183,3 +207,16 @@ elemento ::= IDENTIFIER:id {: RESULT = id; :}
     | NUMBER:num {: RESULT = num; :}
     | STRING:s {: RESULT = s; :}
     ;
+
+// =======================================================================================
+//                                 GRAMÁTICA PARA FUNCIONES
+// =======================================================================================
+
+// verAutomatas();
+funcion_ver_automatas ::= VERAUTOMATAS LPAR RPAR PYC ;
+
+// desc(nombre);
+funcion_desc ::= DESC LPAR IDENTIFIER:id RPAR PYC ;
+
+// ejecutar_cadena - nombre_del_automata("cadena")
+funcion_ejecutar_cadena ::= IDENTIFIER:id LPAR STRING:cadena RPAR PYC ;
