@@ -9,26 +9,17 @@ public class AFD {
     private List<String>                estadosAceptacion;      // A: Estados de aceptación
     private List<Map<String, String>>   transiciones;           // Transiciones
 
-    // Constructor
-    public AFD(String nombre, String estadoInicial, List<Map<String, String>> transiciones, List<String> estadosAceptacion) {
+    // Nuevo constructor: recibe todo de una vez
+    public AFD(String nombre, List<String> estados, List<String> alfabeto, String estadoInicial, List<String> estadosAceptacion, List<Map<String, String>> transiciones) {
         this.nombre = nombre;
+        this.estados = estados != null ? estados : new ArrayList<>();
+        this.alfabeto = alfabeto != null ? alfabeto : new ArrayList<>();
         this.estadoInicial = estadoInicial;
+        this.estadosAceptacion = estadosAceptacion != null ? estadosAceptacion : new ArrayList<>();
         this.transiciones = transiciones != null ? transiciones : new ArrayList<>();
-        this.estadosAceptacion = estadosAceptacion;
-        this.estados = new ArrayList<>();
-        this.alfabeto = new ArrayList<>();
     }
 
-    // Método para agregar una transición
-    public void agregarTransicion(String origen, String simbolo, String destino) {
-        Map<String, String> transicion = new HashMap<>();
-        transicion.put("origen", origen);
-        transicion.put("simbolo", simbolo);
-        transicion.put("destino", destino);
-        transiciones.add(transicion);
-    }
-    
-    // Validación básica (puedes expandirla según tus reglas)
+    // Validacion básica
     public void validarAFD() {
         if (estados == null || estados.isEmpty()) {
             String msg = "[ERROR] El conjunto de estados no puede estar vacío";
@@ -58,7 +49,24 @@ public class AFD {
         } else {
             Salida.salidaConsola.add("[OK] Estados de aceptación cargados:" + estadosAceptacion);
         }
+
+        validarTransiciones();
         validarAccesibilidadEstadosAceptacion();
+    }
+
+    // Validar que no haya ambigüedad en las transiciones del AFD
+    public void validarTransiciones() {
+        Set<String> transicionesUnicas = new HashSet<>();
+        for (Map<String, String> t : transiciones) {
+            String clave = t.get("origen") + "|" + t.get("simbolo");
+            if (transicionesUnicas.contains(clave)) {
+                String errorMsg = "[ERROR] Ambigüedad: ya existe una transición para " + clave;
+                Salida.salidaConsola.add(errorMsg);
+                Salida.agregarError(errorMsg, 0, 0, clave);
+            } else {
+                transicionesUnicas.add(clave);
+            }
+        }
     }
     
     // Validar que sea posible llegar a estados de aceptación
@@ -155,42 +163,32 @@ public class AFD {
     // =======================================================================================
     //                              FUNCIONES DE VERIFICACIÓN
     // =======================================================================================
-
-    // Formato de impresión de transiciones
-    public void imprimirTransiciones() {
+    
+    // Método info de AFD
+    public void mostrarInformacion() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("=== INFORMACIÓN DEL AFD ===\n");
+        sb.append("Nombre: ").append(nombre).append("\n");
+        sb.append("Estados: ").append(estados).append("\n");
+        sb.append("Alfabeto: ").append(alfabeto).append("\n");
+        sb.append("Estado inicial: ").append(estadoInicial).append("\n");
+        sb.append("Estados de aceptación: ").append(estadosAceptacion).append("\n");
+        sb.append("Transiciones:\n");
         for (Map<String, String> transicion : transiciones) {
             String origen = transicion.get("origen");
             String simbolo = transicion.get("simbolo");
             String destino = transicion.get("destino");
-            System.out.println(origen + " --" + simbolo + "--> " + destino);
+            sb.append(origen).append(" --").append(simbolo).append("--> ").append(destino).append("\n");
         }
+        //System.out.print(sb.toString());
+        Salida.salidaConsola.add(sb.toString());
     }
 
-    // Getters
     public String getNombre() { return nombre; }
-    public List<String> getEstados() { return estados; }
+    public List<String> getEstados() { return estados; }    
     public List<String> getAlfabeto() { return alfabeto; }
     public String getEstadoInicial() { return estadoInicial; }
     public List<String> getEstadosAceptacion() { return estadosAceptacion; }
     public List<Map<String, String>> getTransiciones() { return transiciones; }
 
-    // Setters
-    public void setNombre(String nombre) { this.nombre = nombre; }
-    public void setEstados(List<String> estados) { this.estados = estados; }
-    public void setAlfabeto(List<String> alfabeto) { this.alfabeto = alfabeto; }
-    public void setEstadoInicial(String estadoInicial) { this.estadoInicial = estadoInicial; }
-    public void setEstadosAceptacion(List<String> estadosAceptacion) { this.estadosAceptacion = estadosAceptacion; }
-    public void setTransiciones(List<Map<String, String>> transiciones) { this.transiciones = transiciones; }
-    
-    // Método info de AFD
-    public void mostrarInformacion() {
-        System.out.println("=== INFORMACIÓN DEL AFD ===");
-        System.out.println("Nombre: " + nombre);
-        System.out.println("Estados: " + estados);
-        System.out.println("Alfabeto: " + alfabeto);
-        System.out.println("Estado inicial: " + estadoInicial);
-        System.out.println("Estados de aceptación: " + estadosAceptacion);
-        System.out.println("Transiciones:");
-        imprimirTransiciones();
-    }
 }

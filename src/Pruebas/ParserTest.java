@@ -1,15 +1,17 @@
 package Pruebas;
 
+import Parser.Parser;
+import Parser.Scanner;
+import java_cup.runtime.Symbol;
+
 import java.io.BufferedReader;
 import java.io.FileInputStream;
 import java.io.File;
 import java.io.InputStreamReader;
 import java.io.StringReader;
+import java.util.List;
 
-import Generadores.Parser;
-import Generadores.Scanner;
 import Models.Salida;
-import Models.Abstractas.Entorno;
 
 public class ParserTest {
     public static void main(String content) throws Exception {
@@ -18,15 +20,33 @@ public class ParserTest {
 
     public static void analizar(String content) throws Exception {
         try {
-            Scanner scanner = new Scanner(
-                    new BufferedReader(
-                            new StringReader(content)
-                    )
-            );
-
+            Scanner scanner;
+            scanner = new Scanner(new BufferedReader(new StringReader(content)));
             Parser parser = new Parser(scanner);
-            parser.parse();
-            System.out.println("Parseo exitoso (no se ejecutan instrucciones, solo análisis sintáctico)");
+            Symbol sym = parser.parse();
+            
+            if (sym == null || sym.value == null) {
+                System.err.println("Error: El análisis sintáctico falló. Revisa la entrada.");
+                return;
+            }
+
+            Object resultado = sym.value;
+
+            if (resultado instanceof java.util.List) {
+                @SuppressWarnings("unchecked")
+                List<Object> instrucciones = (List<Object>) resultado;
+            }
+
+            String salida = "";
+
+            for (String instr : Salida.salidaConsola) {
+                salida += instr.toString() + "\n";
+            }
+
+            System.out.println("Salida consola:");
+            System.out.println(salida);
+
+            System.out.println("Parseo exitoso");
         } catch (Exception e) {
             System.err.println("Syntax error at character on input");
             e.printStackTrace();

@@ -2,37 +2,69 @@ package Models;
 import java.util.*;
 
 public class AP {
-    private String          nombre;                     // Nombre del autómata
-    private List<String>    estados;                    // N: Conjunto de estados
-    private List<String>    alfabeto;                   // T: Alfabeto de entrada
-    private List<String>    simbolosPila;               // P: Símbolos de pila
-    private String          estadoInicial;              // I: Estado inicial
-    private List<String>    estadosAceptacion;          // A: Estados de aceptación
-    private List<Map<String, String>> transiciones;     // Transiciones
+    private String                      nombre;                 // Nombre del autómata
+    private List<String>                estados;                // N: Conjunto de estados
+    private List<String>                alfabeto;               // T: Alfabeto de entrada
+    private List<String>                simbolosPila;           // P: Símbolos de pila
+    private String                      estadoInicial;          // I: Estado inicial
+    private List<String>                estadosAceptacion;      // A: Estados de aceptación
+    private List<Map<String, String>>   transiciones;           // Transiciones
 
-    public AP(String nombre, String estadoInicial, List<String> estadosAceptacion) {
+    // Nuevo constructor: recibe todo de una vez
+    public AP(String nombre, List<String> estados, List<String> alfabeto, List<String> simbolosPila, String estadoInicial, List<String> estadosAceptacion, List<Map<String, String>> transiciones) {
         this.nombre = nombre;
-        this.estados = new ArrayList<>();
-        this.alfabeto = new ArrayList<>();
-        this.simbolosPila = new ArrayList<>();
+        this.estados = estados != null ? estados : new ArrayList<>();
+        this.alfabeto = alfabeto != null ? alfabeto : new ArrayList<>();
+        this.simbolosPila = simbolosPila != null ? simbolosPila : new ArrayList<>();
         this.estadoInicial = estadoInicial;
-        this.estadosAceptacion = estadosAceptacion;        
-        this.transiciones = new ArrayList<>();
+        this.estadosAceptacion = estadosAceptacion != null ? estadosAceptacion : new ArrayList<>();
+        this.transiciones = transiciones != null ? transiciones : new ArrayList<>();
     }
 
-    // Agregar una transición
-    public void agregarTransicion(String origen, String entrada, String tope, String destino, String apilar) {
-        Map<String, String> trans = new HashMap<>();
-        trans.put("origen", origen);
-        trans.put("entrada", entrada);
-        trans.put("tope", tope);
-        trans.put("destino", destino);
-        trans.put("apilar", apilar);
-        transiciones.add(trans);
+    // Validacion básica
+    public void validarAP() {
+    if (estados == null || estados.isEmpty()) {
+        String msg = "[ERROR] El conjunto de estados no puede estar vacío";
+        Salida.agregarError(msg, 0, 0, "Estados");
+        Salida.salidaConsola.add(msg);
+    } else {
+        Salida.salidaConsola.add("[OK] Estados cargados: " + estados);
     }
+    if (alfabeto == null || alfabeto.isEmpty()) {
+        String msg = "[ERROR] El alfabeto no puede estar vacío";
+        Salida.agregarError(msg, 0, 0, "Alfabeto");
+        Salida.salidaConsola.add(msg);
+    } else {
+        Salida.salidaConsola.add("[OK] Alfabeto cargado: " + alfabeto);
+    }
+    if (simbolosPila == null || simbolosPila.isEmpty()) {
+        String msg = "[ERROR] El conjunto de símbolos de pila no puede estar vacío";
+        Salida.agregarError(msg, 0, 0, "SimbolosPila");
+        Salida.salidaConsola.add(msg);
+    } else {
+        Salida.salidaConsola.add("[OK] Símbolos de pila cargados: " + simbolosPila);
+    }
+    if (estadoInicial == null || estadoInicial.isEmpty() || !estados.contains(estadoInicial)) {
+        String msg = "[ERROR] El estado inicial debe pertenecer al conjunto de estados";
+        Salida.agregarError(msg, 0, 0, "EstadoInicial");
+        Salida.salidaConsola.add(msg);
+    } else {
+        Salida.salidaConsola.add("[OK] Estado inicial cargado: " + estadoInicial);
+    }
+    if (estadosAceptacion == null || estadosAceptacion.isEmpty()) {
+        String msg = "[ERROR] Debe haber al menos un estado de aceptación";
+        Salida.agregarError(msg, 0, 0, "EstadosAceptacion");
+        Salida.salidaConsola.add(msg);
+    } else {
+        Salida.salidaConsola.add("[OK] Estados de aceptación cargados: " + estadosAceptacion);
+    }
+
+    validarTransiciones();
+}
 
     // Validar que no haya ambigüedad en las transiciones
     public void validarTransiciones() {
+        System.out.println("Validando transiciones...");
         Set<String> transicionesUnicas = new HashSet<>();
         for (Map<String, String> t : transiciones) {
             String clave = t.get("origen") + "|" + t.get("entrada") + "|" + t.get("tope");
@@ -65,7 +97,7 @@ public class AP {
     public boolean validarCadena(String cadena) {
         String estadoActual = estadoInicial;
         Stack<String> pila = new Stack<>();
-        pila.push(simbolosPila.isEmpty() ? "$" : simbolosPila.get(0)); // Símbolo inicial de pila
+        pila.push("$"); // Símbolo inicial de pila
         Salida.salidaConsola.add("[INFO] Validando cadena AP: " + cadena);
         for (int i = 0; i <= cadena.length(); i++) {
             String entrada = (i < cadena.length()) ? String.valueOf(cadena.charAt(i)) : "$";
@@ -101,39 +133,32 @@ public class AP {
         }
     }
 
-    // Getters
+    // Imprimir información del AP
+    public void mostrarInformacion() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("\n=== INFORMACIÓN DEL AP ===\n");
+        sb.append("Nombre: ").append(nombre).append("\n");
+        sb.append("Estados: ").append(estados).append("\n");
+        sb.append("Alfabeto: ").append(alfabeto).append("\n");
+        sb.append("Símbolos de pila: ").append(simbolosPila).append("\n");
+        sb.append("Estado inicial: ").append(estadoInicial).append("\n");
+        sb.append("Estados de aceptación: ").append(estadosAceptacion).append("\n");
+        sb.append("\nTransiciones:\n");
+        for (Map<String, String> t : transiciones) {
+            sb.append(t.get("origen")).append(" (").append(t.get("entrada")).append(") -> (")
+            .append(t.get("tope")).append("), ").append(t.get("destino"))
+            .append(" : (").append(t.get("apilar")).append(")\n");
+        }
+        System.out.print(sb.toString());
+        Salida.salidaConsola.add(sb.toString());
+    }
+
     public String getNombre() { return nombre; }
-    public String getEstadoInicial() { return estadoInicial; }
-    public List<String> getEstadosAceptacion() { return estadosAceptacion; }
-    public List<Map<String, String>> getTransiciones() { return transiciones; }
     public List<String> getEstados() { return estados; }
     public List<String> getAlfabeto() { return alfabeto; }
     public List<String> getSimbolosPila() { return simbolosPila; }
+    public String getEstadoInicial() { return estadoInicial; }
+    public List<String> getEstadosAceptacion() { return estadosAceptacion; }
+    public List<Map<String, String>> getTransiciones() { return transiciones; }
 
-    // Setters
-    public void setNombre(String nombre) { this.nombre = nombre; }
-    public void setEstadoInicial(String estadoInicial) { this.estadoInicial = estadoInicial; }
-    public void setEstadosAceptacion(List<String> estadosAceptacion) { this.estadosAceptacion = estadosAceptacion; }
-    public void setTransiciones(List<Map<String, String>> transiciones) { this.transiciones = transiciones; }
-    public void setEstados(List<String> estados) { this.estados = estados; }
-    public void setAlfabeto(List<String> alfabeto) { this.alfabeto = alfabeto; }
-    public void setSimbolosPila(List<String> simbolosPila) { this.simbolosPila = simbolosPila; }
-
-    // Imprimir información del AP
-    public void mostrarInformacion() {
-        System.out.println("=== INFORMACIÓN DEL AP ===");
-        System.out.println("Nombre: " + nombre);
-        System.out.println("Estados: " + estados);
-        System.out.println("Alfabeto: " + alfabeto);
-        System.out.println("Símbolos de pila: " + simbolosPila);
-        System.out.println("Estado inicial: " + estadoInicial);
-        System.out.println("Estados de aceptación: " + estadosAceptacion);
-        System.out.println("Transiciones:");
-        for (Map<String, String> t : transiciones) {
-            System.out.println(
-                t.get("origen") + " (" + t.get("entrada") + ") -> (" + t.get("tope") + "), " +
-                t.get("destino") + " : (" + t.get("apilar") + ")"
-            );
-        }
-    }
 }

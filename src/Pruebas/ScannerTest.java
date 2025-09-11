@@ -7,11 +7,11 @@ import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.List;
-
-import Generadores.Scanner;
-import Generadores.Terminal;
+import Parser.Scanner;
+import Parser.Terminal;
 import java_cup.runtime.Symbol;
-// import Models.*;
+import Models.Salida;
+import Models.*;
 
 public class ScannerTest {
 
@@ -22,11 +22,11 @@ public class ScannerTest {
     public static void analizar(String content) throws Exception {
         try {
             Scanner scanner = new Scanner(
-                    new BufferedReader( 
+                    new BufferedReader(
                             new StringReader(content)
                     )
             );
-            Symbol token = null;
+            Symbol token;
             Salida.tokens.clear();
             Salida.filas.clear();
             Salida.columnas.clear();
@@ -42,12 +42,15 @@ public class ScannerTest {
                 }
             } while (token != null && token.value != null);
 
-            for (int i = 0; i < Salida.tokens.size(); i++) {
             System.out.println("\n Tokens encontrados:");
-                System.out.println("Token: " + Salida.tokens.get(i) + ", Tipo: " + Salida.tipos.get(i) + ", Fila: " + Salida.filas.get(i) + ", Columna: " + Salida.columnas.get(i));
+            for (int i = 0; i < Salida.tokens.size(); i++) {
+                System.out.println("\nToken: " + Salida.tokens.get(i) + ", Tipo: " + Salida.tipos.get(i) + ", Fila: " + Salida.filas.get(i) + ", Columna: " + Salida.columnas.get(i));
             }
             for (ErrorLexico error : scanner.getErroresLexicos()) {
                 Salida.salidaConsola.add(error.toString());
+            }
+            for (String salida : Salida.salidaConsola) {
+                System.out.println(salida);
             }
         } catch (Exception e) {
             e.printStackTrace();

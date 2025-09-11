@@ -1,26 +1,23 @@
 package Parser;
 
 import java_cup.runtime.*;
+import Models.*;
+import java.util.*;
 import java.util.ArrayList;
-import java.util.Arrays;
-
-import Models.Errores.ErrorSintactico;
-
+import java.util.List;
 
 parser code
-{: 
-        // Errores Sintácticos
+{:
         public ArrayList<ErrorSintactico> erroresSintacticos = new ArrayList<>();
         public void syntax_error(Symbol sym) {
             erroresSintacticos.add(new ErrorSintactico(sym.left,sym.right,sym.value,Terminal.terminalNames[sym.sym]));
         }
-        // Método para errores sin recuperación
         public void unrecovered_syntax_error(Symbol sym) throws java.lang.Exception {
             erroresSintacticos.add(new ErrorSintactico("Error Sintáctico sin recuperar."));
         }
 
-        // Puedes definir aquí un entorno global si lo necesitas
-        // public static Entorno entornoGlobal = new Entorno("global");
+        public static List<AFD> listaAFD = new ArrayList<>();
+        public static List<AP>  listaAP  = new ArrayList<>();
 :}
 
 // Terminales Comunes
@@ -42,8 +39,9 @@ terminal VERAUTOMATAS, DESC;
 
 // Declaración de no terminales
 non terminal programa;
-non terminal lista_instrucciones;
-non terminal instruccion;
+non terminal List<Object> lista_instrucciones;
+non terminal Object instruccion;
+
 non terminal String nombre_automata;
 non terminal String estado_inicial;
 non terminal List<String> estados_aceptacion;
@@ -51,18 +49,21 @@ non terminal List<String> conjunto_alfabeto;
 non terminal List<String> elementos;
 non terminal String elemento;
 
+
 // No terminales para AFD
 non terminal AFD afd;
 non terminal List<String> conjunto_estados;
-non terminal List<Map<String, String>> transiciones_afd;
+non terminal List<Map<String, String>> transiciones_afd; // List<Map<String, String>>
 non terminal List<Map<String, String>> transicion_afd;
 non terminal List<Map<String, String>> opciones_transicion_afd;
 
 // No terminales para AP
 non terminal AP ap;
 non terminal List<String> conjunto_pila;
-non terminal List<Map<String, String>> transiciones_pila;
-non terminal Map<String, String> transicion_pila;
+non terminal List<Map<String, String>> transiciones_pila; // List<Map<String, String>>
+non terminal List<Map<String, String>> transicion_pila;
+non terminal List<Map<String, String>> opciones_transicion_pila;
+non terminal Map<String, String> opcion_pila;
 
 // Nuevas funciones
 non terminal funcion_ver_automatas;
@@ -78,42 +79,81 @@ start with programa;
 
 programa ::= lista_instrucciones;
 
-lista_instrucciones ::= /* vacío */
-                     | lista_instrucciones instruccion
-                     ;
+lista_instrucciones ::= lista_instrucciones:lista instruccion:inst 
+                        {: 
+                            if (lista == null) lista = new ArrayList<>(); 
+                            lista.add(inst); 
+                            RESULT = lista; 
+                        :}
+                    | instruccion:inst 
+                        {: 
+                            List<Object> lista = new ArrayList<>(); 
+                            lista.add(inst); 
+                            RESULT = lista; 
+                        :}
+                    | /* vacío */
+                        {: RESULT = new ArrayList<Object>(); :}
+    ;
 
-instruccion ::= afd:afd                           {: RESULT = afd; :}
-            |   funcion_ver_automatas:funcion     {: RESULT = funcion; :}
-            |   funcion_desc:descripcion          {: RESULT = descripcion; :}
-            |   funcion_ejecutar_cadena:ejecutar  {: RESULT = ejecutar; :}
-            |   ap:ap                             {: RESULT = ap; :}
-             ;
+// Programa puede contener AFDs o funciones
+instruccion ::= afd:                    a           {: RESULT = a; :}
+            | ap:                       a           {: RESULT = a; :}
+            | funcion_ver_automatas:    funcion     {: RESULT = funcion; :}
+            | funcion_desc:             descripcion {: RESULT = descripcion; :}
+            | funcion_ejecutar_cadena:  ejecutar    {: RESULT = ejecutar; :}
+            | error:                    mensaje     
+            {: System.out.println("Error de sintaxis en instrucción."); 
+                RESULT = mensaje; 
+            :}
+    ;
 
 // =======================================================================================
 //                                  GRAMÁTICA PARA AFD
 // =======================================================================================
 
-afd ::= MENOR AFD nombre_automata:              n           MAYOR
-        N IGUAL LBRACE conjunto_estados:        estados     RBRACE PYC
-        T IGUAL LBRACE conjunto_alfabeto:       alfabeto    RBRACE PYC
-        I IGUAL LBRACE estado_inicial:          inicial     RBRACE PYC
-        A IGUAL LBRACE estados_aceptacion:      aceptacion  RBRACE PYC
-        TRANSICIONES    transiciones_afd:       trans       MENOR SLASH AFD MAYOR
+afd ::= MENOR AFD nombre_automata:n MAYOR
+        N IGUAL LBRACE conjunto_estados:       estados     RBRACE PYC
+        T IGUAL LBRACE conjunto_alfabeto:      alfabeto    RBRACE PYC
+        I IGUAL LBRACE estado_inicial:         inicial     RBRACE PYC
+        A IGUAL LBRACE estados_aceptacion:     aceptacion  RBRACE PYC
+        TRANSICIONES    transiciones_afd:      trans       MENOR SLASH AFD MAYOR
         {:
-            AFD automata = new AFD(n, estados, alfabeto, inicial, aceptacion, trans);
-            RESULT = automata;
+            AFD automata_afd = new AFD(n, estados, alfabeto, inicial, aceptacion, trans);
+            automata_afd.validarAFD();
+            automata_afd.mostrarInformacion();
+
+            Parser.listaAFD.add(automata_afd);
+            RESULT = automata_afd;
         :}
     ;
 
-transiciones_afd ::= transiciones_afd:lista transicion_afd:t {: if (t != null) lista.addAll(t); RESULT = lista; :}
-    | transicion_afd:t {: List<Map<String, String>> lista = new ArrayList<>(); if (t != null) lista.addAll(t); RESULT = lista; :}
+transiciones_afd ::= transiciones_afd:lista transicion_afd:t 
+    {: 
+        if (t != null) lista.addAll(t); 
+        RESULT = lista; 
+    :}
+    | transicion_afd:t 
+    {: 
+        List<Map<String, String>> lista = new ArrayList<>(); if (t != null) lista.addAll(t); 
+        RESULT = lista; 
+    :}
     ;
 
-transicion_afd ::= IDENTIFIER:origen ARROW opciones_transicion_afd:opciones PYC {: for (Map<String, String> t : opciones) t.put("origen", origen); RESULT = opciones; :}
+transicion_afd ::= IDENTIFIER:origen ARROW opciones_transicion_afd:opciones PYC 
+    {: 
+        for (Map<String, String> t : opciones) t.put("origen", origen); 
+        RESULT = opciones; 
+    :}
     ;
 
-opciones_transicion_afd ::= opciones_transicion_afd:lista PIPE elemento:simbolo COMA elemento:destino {: Map<String, String> t = new HashMap<>(); t.put("simbolo", simbolo); t.put("destino", destino); lista.add(t); RESULT = lista; :}
-    | elemento:simbolo COMA elemento:destino {: List<Map<String, String>> lista = new ArrayList<>(); Map<String, String> t = new HashMap<>(); t.put("simbolo", simbolo); t.put("destino", destino); lista.add(t); RESULT = lista; :}
+opciones_transicion_afd ::= opciones_transicion_afd:lista PIPE elemento:simbolo COMA elemento:destino 
+    {: Map<String, String> t = new HashMap<>(); t.put("simbolo", simbolo); t.put("destino", destino); lista.add(t); 
+        RESULT = lista;     
+    :}
+    | elemento:simbolo COMA elemento:destino 
+    {: List<Map<String, String>> lista = new ArrayList<>(); Map<String, String> t = new HashMap<>(); t.put("simbolo", simbolo); t.put("destino", destino); lista.add(t); 
+        RESULT = lista; 
+    :}
     ;
 
 // =======================================================================================
@@ -127,43 +167,59 @@ ap ::= MENOR AP nombre_automata:n MAYOR
         I IGUAL LBRACE estado_inicial:inicial RBRACE PYC
         A IGUAL LBRACE estados_aceptacion:aceptacion RBRACE PYC
         TRANSICIONES transiciones_pila:trans MENOR SLASH AP MAYOR
-        {:
-            AP resultado = new AP(n, inicial, aceptacion);
-            resultado.setEstados(estados);
-            resultado.setAlfabeto(alfabeto);
-            resultado.setSimbolosPila(pila);
-            resultado.setTransiciones(trans);
-            RESULT = resultado;
+        {: 
+            System.out.println("=== VALIDANDO AP ===");
+            AP automata_ap = new AP(n, estados, alfabeto, pila, inicial, aceptacion, trans);
+            automata_ap.validarAP();
+            automata_ap.mostrarInformacion();
+
+            Parser.listaAP.add(automata_ap);
+            RESULT = automata_ap;
         :}
     ;
 
 conjunto_pila ::= elementos:lista {: RESULT = lista; :}
     ;
 
-transiciones_pila ::= transiciones_pila:lista transicion_pila:t {:  lista.add(t); RESULT = lista; :}
-    | transicion_pila:t {: RESULT = new ArrayList<>(); RESULT.add(t); :}
+transiciones_pila ::= transiciones_pila:lista transicion_pila:t 
+    {:  if (t != null) lista.addAll(t); 
+        RESULT = lista; 
+    :}
+    | transicion_pila:t 
+    {: 
+        List<Map<String, String>> lista = new ArrayList<>(); if (t != null) lista.addAll(t); 
+        RESULT = lista; 
+    :}
     ;
 
-transicion_pila ::= IDENTIFIER:origen LPAR elemento:entrada RPAR ARROW LPAR elemento:tope RPAR COMA IDENTIFIER:destino DP LPAR elemento:apilar RPAR PYC
-        {: 
-            Map<String, String> trans = new HashMap<>();
-            trans.put("origen", origen);
-            trans.put("entrada", entrada);
-            trans.put("tope", tope);
-            trans.put("destino", destino);
-            trans.put("apilar", apilar);
-            RESULT = trans;
-        :}
-    | transicion_pila:prev PIPE LPAR elemento:entrada RPAR ARROW LPAR elemento:tope RPAR COMA IDENTIFIER:destino DP LPAR elemento:apilar RPAR PYC
-            {: 
-                Map<String, String> trans = new HashMap<>();
-                trans.putAll(prev); // copia la anterior
-                trans.put("entrada", entrada);
-                trans.put("tope", tope);
-                trans.put("destino", destino);
-                trans.put("apilar", apilar);
-                RESULT = trans;
-            :}
+transicion_pila ::= IDENTIFIER:origen opciones_transicion_pila:opciones PYC
+    {: 
+        for (Map<String, String> t : opciones) t.put("origen", origen); 
+        RESULT = opciones; 
+    :}
+    ;
+
+opciones_transicion_pila ::= opciones_transicion_pila:lista PIPE opcion_pila:opcion
+    {: 
+        lista.add(opcion); 
+        RESULT = lista; 
+    :}
+    | opcion_pila:opcion
+    {: 
+        List<Map<String, String>> lista = new ArrayList<>(); lista.add(opcion); 
+        RESULT = lista; 
+    :}
+    ;
+
+opcion_pila ::= LPAR elemento:entrada RPAR ARROW LPAR elemento:tope RPAR COMA IDENTIFIER:destino DP LPAR elemento:apilar RPAR
+    {:
+        Map<String, String> trans = new HashMap<>();
+        trans.put("entrada", entrada);
+        trans.put("tope", tope);
+        trans.put("destino", destino);
+        trans.put("apilar", apilar);
+        RESULT = trans;
+    :}
     ;
 
 // Reglas para los conjuntos compartidos
@@ -188,13 +244,16 @@ estados_aceptacion ::= elementos:lista
         {: RESULT = lista; :}
     ;
 
-elementos ::= elementos:lista COMA elemento:elem {: lista.add(elem); RESULT = lista; :}
-        | elemento:elem {: List<String> lista = new ArrayList<>(); lista.add(elem); RESULT = lista; :}
+elementos ::= elementos:lista COMA elemento:elem 
+    {: lista.add(elem); 
+        RESULT = lista;         
+    :}
+    | elemento:elem {: List<String> lista = new ArrayList<>(); lista.add(elem); RESULT = lista; :}
     ;
 
 elemento ::= IDENTIFIER:id {: RESULT = id; :}
-    | NUMBER:num {: RESULT = num; :}
-    | STRING:s {: RESULT = s; :}
+    | NUMBER:num    {: RESULT = num; :}
+    | STRING:s      {: RESULT = s; :}
     ;
 
 // =======================================================================================
@@ -202,10 +261,79 @@ elemento ::= IDENTIFIER:id {: RESULT = id; :}
 // =======================================================================================
 
 // verAutomatas();
-funcion_ver_automatas ::= VERAUTOMATAS LPAR RPAR PYC ;
+funcion_ver_automatas ::= VERAUTOMATAS LPAR RPAR PYC
+    {:
+        if (Parser.listaAFD.isEmpty()) {
+            System.out.println("No hay AFD en el entorno.");
+            } else {
+                System.out.println("=== LISTA DE AFD ===");
+                for (AFD afd : Parser.listaAFD) {
+                    afd.mostrarInformacion();
+                }
+            }
+            if (Parser.listaAP.isEmpty()) {
+            System.out.println("No hay AP en el entorno.");
+            } else {
+                System.out.println("=== LISTA DE AP ===");
+                for (AP ap : Parser.listaAP) {
+                    ap.mostrarInformacion();
+                }
+            }
+    :}
+    ;
 
 // desc(nombre);
-funcion_desc ::= DESC LPAR IDENTIFIER:id RPAR PYC ;
+funcion_desc ::= DESC LPAR IDENTIFIER:id RPAR PYC 
+    {:
+        boolean encontrado = false;
+
+        for (AFD afd : Parser.listaAFD) {
+            if (afd.getNombre().equals(id)) {
+                afd.mostrarInformacion();
+                encontrado = true;
+                break;
+            }
+        }
+
+        if (!encontrado) {
+            for (AP ap : Parser.listaAP) {
+                if (ap.getNombre().equals(id)) {
+                    ap.mostrarInformacion();
+                    encontrado = true;
+                    break;
+                }
+            }
+        }
+        if (!encontrado) {
+            System.out.println("No existe un autómata con el nombre: " + id);
+        }
+    :}
+    ;
 
 // ejecutar_cadena - nombre_del_automata("cadena")
-funcion_ejecutar_cadena ::= IDENTIFIER:id LPAR STRING:cadena RPAR PYC ;
+funcion_ejecutar_cadena ::= IDENTIFIER:id LPAR STRING:cadena RPAR PYC
+    {:
+        boolean encontrado = false;
+
+        for (AFD afd : Parser.listaAFD) {
+            if (afd.getNombre().equals(id)) {
+                afd.validarCadena(cadena);
+                encontrado = true;
+                break;
+            }
+        }
+
+        if (!encontrado) {
+            for (AP ap : Parser.listaAP) {
+                if (ap.getNombre().equals(id)) {
+                    ap.validarCadena(cadena);
+                    encontrado = true;
+                    break;
+                }
+            }
+        }
+        if (!encontrado) {
+            System.out.println("No existe un autómata con el nombre: " + id);
+        }
+    :}
+    ;
