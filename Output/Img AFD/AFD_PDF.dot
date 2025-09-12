@@ -1,0 +1,24 @@
+digraph AFD {
+    rankdir=LR;
+    nodesep=1.0;
+    ranksep=1.0;
+    node [shape=circle, width=0.8, fixedsize=true, fontsize=18];
+    inicio [shape=point, width=0.2];
+    inicio -> S;
+    B [shape=doublecircle, style=bold];
+    C [shape=doublecircle, style=bold];
+    { rank=same; S; }
+    { rank=same; A; B; }
+    { rank=same; C; }
+    S -> A [label="1", fontsize=16];
+    S -> B [label="0", fontsize=16];
+    A -> A [label="1", fontsize=16];
+    A -> B [label="0", fontsize=16];
+    B -> C [label="0", fontsize=16];
+    B -> A [label="1", fontsize=16];
+    C -> A [label="1", fontsize=16];
+    subgraph cluster_info {
+        label=""; style=invis;
+        info [shape=note, width=3, height=1, fixedsize=false, label="Estados: S, A, B, C\lAlfabeto: 0, 1\lEstado Inicial: S\lEstados de Aceptación: B, C\lTransiciones\lS --1--> A\lS --0--> B\lA --1--> A\lA --0--> B\lB --0--> C\lB --1--> A\lC --1--> A\l", fontsize=12, fontname=Courier, style=filled, fillcolor="#f9f9c5"];
+    }
+}

@@ -96,6 +96,9 @@ public class AP {
     }
 
     public boolean validarCadena(String cadena) {
+        List<PasoAP> pasos = new ArrayList<>();
+        int paso = 0;
+
         if (cadena == null || cadena.isEmpty()) {
             Salida.salidaConsola.add("[ERROR] Cadena vacía. No se puede validar.\n");
             Salida.agregarError("Cadena vacía", 0, 0, "");
@@ -155,11 +158,30 @@ public class AP {
                 posicion++;
             }
 
+            // Guardar paso para grafico
+            List<String> pilaCopia = new ArrayList<>(pila);
+            String entradaRestante = (posicion < cadena.length()) ? cadena.substring(posicion) : "";
+            pasos.add(new PasoAP(
+                estadoActual,      // estado antes de la transición
+                destino,           // estado después de la transición
+                simboloEntrada,    // símbolo leído
+                topePila,          // tope de la pila antes de la transición
+                apilar,            // símbolo(s) apilados
+                pilaCopia,         // pila después de la transición
+                entradaRestante,   // entrada restante después de la transición
+                paso               // número de paso
+            ));
+            paso++;
+
             // Actualizar estado
             estadoActual = destino;
 
             // Si ya consumimos toda la cadena y estamos en un estado de aceptación, terminar
             if (posicion == cadena.length() && estadosAceptacion.contains(estadoActual)) {
+                for (PasoAP p : pasos) {
+                    generarPasoGraphviz(nombre, p.estadoActual, p.estadoSiguiente, p.simboloLeido, p.topePila, p.apilar, p.pilaActual, p.entradaRestante, p.paso);
+                }
+
                 Salida.salidaConsola.add("[OK] Cadena aceptada. Estado final: " + estadoActual + "\n");
                 return true;
             }
@@ -191,6 +213,69 @@ public class AP {
         Salida.salidaConsola.add(sb.toString());
     }
 
+    // Genera un .dot y PNG del AP resaltando el estado y transición actual, y mostrando pila y entrada
+    private void generarPasoGraphviz(String nombreBase, String estadoActual, String estadoSiguiente, String simboloLeido, String topePila, String apilar, List<String> pilaActual, String entradaRestante, int paso) {
+        StringBuilder sb = new StringBuilder();
+        sb.append("digraph AP {\n");
+        sb.append("    rankdir=LR;\n");
+        sb.append("    node [shape=circle, style=filled, fillcolor=white];\n");
+        // Resaltar estado actual
+        sb.append("    " + estadoActual + " [fillcolor=lightblue, style=filled, fontcolor=black];\n");
+        // Estados de aceptación
+        for (String acept : estadosAceptacion) {
+            sb.append("    " + acept + " [shape=doublecircle];\n");
+        }
+        // Transiciones
+        for (Map<String, String> trans : transiciones) {
+            String origen = trans.get("origen");
+            String entrada = trans.get("entrada");
+            String tope = trans.get("tope");
+            String destino = trans.get("destino");
+            String ap = trans.get("apilar");
+            String label = "[" + entrada + "," + tope + "," + ap + "]";
+            String extra = "";
+            // Resaltar la transición tomada
+            if (origen.equals(estadoActual) && destino.equals(estadoSiguiente) && entrada.equals(simboloLeido) && tope.equals(topePila) && ap.equals(apilar)) {
+                extra = ", color=blue, penwidth=2";
+            }
+            sb.append("    " + origen + " -> " + destino + " [label=\"" + label + "\"" + extra + "];\n");
+        }
+        // Tablas de pila y entrada
+        sb.append("    pila [shape=plaintext, label=<\n");
+        sb.append("      <table border='1' cellborder='1' cellspacing='0'>\n");
+        sb.append("        <tr><td bgcolor='#f9f9c5'><b>Pila</b></td></tr>\n");
+        for (int i = pilaActual.size() - 1; i >= 0; i--) {
+            sb.append("        <tr><td>" + pilaActual.get(i) + "</td></tr>\n");
+        }
+        sb.append("      </table>>];\n");
+        sb.append("    entrada [shape=plaintext, label=<\n");
+        sb.append("      <table border='1' cellborder='1' cellspacing='0'>\n");
+        sb.append("        <tr><td bgcolor='#f9f9c5'><b>Entrada</b></td></tr>\n");
+        sb.append("        <tr><td>" + entradaRestante + "</td></tr>\n");
+        sb.append("      </table>>];\n");
+        // Ubicar tablas en el borde
+        sb.append("    pila -> " + estadoActual + " [style=invis];\n");
+        sb.append("    entrada -> " + estadoActual + " [style=invis];\n");
+        sb.append("}\n");
+        
+        // Guardar archivo DOT y PNG
+        String baseName = nombreBase + "_paso" + paso;
+        String carpeta = "Output/Img AP/";
+        java.io.File dir = new java.io.File(carpeta);
+        if (!dir.exists()) dir.mkdirs();
+        String rutaDot = carpeta + baseName + ".dot";
+        String rutaPng = carpeta + baseName + ".png";
+        try {
+            java.nio.file.Files.write(java.nio.file.Paths.get(rutaDot), sb.toString().getBytes());
+            ProcessBuilder pb = new ProcessBuilder("dot", "-Tpng", rutaDot, "-o", rutaPng);
+            pb.redirectErrorStream(true);
+            Process p = pb.start();
+            p.waitFor();
+        } catch (Exception e) {
+            System.err.println("[ERROR] No se pudo generar el paso Graphviz: " + e.getMessage());
+        }
+    }
+
     public String getNombre() { return nombre; }
     public List<String> getEstados() { return estados; }
     public List<String> getAlfabeto() { return alfabeto; }
@@ -199,4 +284,26 @@ public class AP {
     public List<String> getEstadosAceptacion() { return estadosAceptacion; }
     public List<Map<String, String>> getTransiciones() { return transiciones; }
 
+    // Clase interna para guardar los datos de cada paso de la validación
+    private static class PasoAP {
+        String estadoActual;
+        String estadoSiguiente;
+        String simboloLeido;
+        String topePila;
+        String apilar;
+        List<String> pilaActual;
+        String entradaRestante;
+        int paso;
+
+        PasoAP(String estadoActual, String estadoSiguiente, String simboloLeido, String topePila, String apilar, List<String> pilaActual, String entradaRestante, int paso) {
+            this.estadoActual = estadoActual;
+            this.estadoSiguiente = estadoSiguiente;
+            this.simboloLeido = simboloLeido;
+            this.topePila = topePila;
+            this.apilar = apilar;
+            this.pilaActual = new ArrayList<>(pilaActual);
+            this.entradaRestante = entradaRestante;
+            this.paso = paso;
+        }
+    }
 }

@@ -1,12 +1,13 @@
-import Vistas.MainView;
+import Models.*;
+import java.util.*;
 
 public class Main {
     public static void main(String[] args) {
-        try {
+        /* try {
             MainView.main(new String[0]);
         } catch (Exception e) {
             e.printStackTrace();
-        }
+        } */
 
         /*List<String> estados = Arrays.asList("S", "A", "B", "C");
         List<String> alfabeto = Arrays.asList("0", "1");
@@ -71,7 +72,7 @@ public class Main {
         }          */
 
         // Definición del AFD_Simple
-        /*List<String> estados = Arrays.asList("S", "F");
+        /* List<String> estados = Arrays.asList("S", "F");
         List<String> alfabeto = Arrays.asList("0", "1");
         String estadoInicial = "S";
         List<String> estadosAceptacion = Arrays.asList("F");
@@ -111,14 +112,16 @@ public class Main {
             System.out.println("Cadena: " + cadena + " -> " + (aceptada ? "ACEPTADA" : "NO ACEPTADA"));
         }
 
+        afd.exportarGraphviz();
+
         // Mostrar la salida acumulada
         System.out.println("\n=== Salida acumulada ===");
         for (String msg : Salida.salidaConsola) {
             System.out.println(msg);
-        }   */
+        } */
 
         // Definición del AFD_Par1 (pares de 1's)
-        /*List<String> estados = Arrays.asList("S", "A");
+        /* List<String> estados = Arrays.asList("S", "A");
         List<String> alfabeto = Arrays.asList("0", "1");
         String estadoInicial = "S";
         List<String> estadosAceptacion = Arrays.asList("S");
@@ -156,11 +159,13 @@ public class Main {
         boolean aceptada = afd.validarCadena(cadena);
         System.out.println("Cadena: " + cadena + " -> " + (aceptada ? "ACEPTADA" : "NO ACEPTADA"));
 
+        afd.exportarGraphviz();
+
         // Mostrar la salida acumulada
         System.out.println("\n=== Salida acumulada ===");
         for (String msg : Salida.salidaConsola) {
             System.out.println(msg);
-        }   */
+        }    */
         
         // Definición del AP_ab
         /* List<String> estados = Arrays.asList("I", "P", "F");
@@ -206,22 +211,16 @@ public class Main {
         ap.validarAP();
         ap.mostrarInformacion();
 
-        // Prueba con la cadena "ab"
-        String[] cadenas = {
-            "ab", "abab", "abababab", "ababababab",     // válidas
-            "aabbb", "abb", "a", "b", "", "ba",         // inválidas
-            "aababb", "abbbabbaba"                      // más inválidas
-        };
-        for (String cadenaPrueba : cadenas) {
-            boolean aceptadaPrueba = ap.validarCadena(cadenaPrueba);
-            System.out.println("Cadena: " + cadenaPrueba + " -> " + (aceptadaPrueba ? "ACEPTADA" : "NO ACEPTADA"));
-        }
+        String cadenaPrueba = "aabb";
+
+        boolean aceptadaPrueba = ap.validarCadena(cadenaPrueba);
+        System.out.println("Cadena: " + cadenaPrueba + " -> " + (aceptadaPrueba ? "ACEPTADA" : "NO ACEPTADA"));
 
         // Mostrar la salida acumulada
         System.out.println("\n=== Salida acumulada ===");
         for (String msg : Salida.salidaConsola) {
             System.out.println(msg);
-        } */
+        }    */
         
         // Ejemplo de construcción del AP para a^n b^n
         /*List<String> estados = Arrays.asList("I", "A", "F");
@@ -288,5 +287,66 @@ public class Main {
         for (String msg : Salida.salidaConsola) {
             System.out.println(msg);
         }    */
+    
+        // AFD de PDF
+        List<String> estadosEj = Arrays.asList("S", "A", "B", "C");
+        List<String> alfabetoEj = Arrays.asList("0", "1");
+        String estadoInicialEj = "S";
+        List<String> estadosAceptacionEj = Arrays.asList("B", "C");
+        List<Map<String, String>> transicionesEj = new ArrayList<>();
+
+        // S -> 1, A | 0, B
+        Map<String, String> t1Ej = new HashMap<>();
+        t1Ej.put("origen", "S");
+        t1Ej.put("simbolo", "1");
+        t1Ej.put("destino", "A");
+        Map<String, String> t2Ej = new HashMap<>();
+        t2Ej.put("origen", "S");
+        t2Ej.put("simbolo", "0");
+        t2Ej.put("destino", "B");
+        // A -> 1, A | 0, B
+        Map<String, String> t3Ej = new HashMap<>();
+        t3Ej.put("origen", "A");
+        t3Ej.put("simbolo", "1");
+        t3Ej.put("destino", "A");
+        Map<String, String> t4Ej = new HashMap<>();
+        t4Ej.put("origen", "A");
+        t4Ej.put("simbolo", "0");
+        t4Ej.put("destino", "B");
+        // B -> 0, C | 1, A
+        Map<String, String> t5Ej = new HashMap<>();
+        t5Ej.put("origen", "B");
+        t5Ej.put("simbolo", "0");
+        t5Ej.put("destino", "C");
+        Map<String, String> t6Ej = new HashMap<>();
+        t6Ej.put("origen", "B");
+        t6Ej.put("simbolo", "1");
+        t6Ej.put("destino", "A");
+        // C -> 1, A
+        Map<String, String> t7Ej = new HashMap<>();
+        t7Ej.put("origen", "C");
+        t7Ej.put("simbolo", "1");
+        t7Ej.put("destino", "A");
+
+        transicionesEj.add(t1Ej); transicionesEj.add(t2Ej);
+        transicionesEj.add(t3Ej); transicionesEj.add(t4Ej);
+        transicionesEj.add(t5Ej); transicionesEj.add(t6Ej);
+        transicionesEj.add(t7Ej);
+
+        AFD afdEjemplo = new AFD("PDF", estadosEj, alfabetoEj, estadoInicialEj, estadosAceptacionEj, transicionesEj);
+
+        afdEjemplo.validarAFD();
+        afdEjemplo.mostrarInformacion();
+
+        String cadena = "1100";
+
+        boolean aceptada = afdEjemplo.validarCadena(cadena);
+        System.out.println("Cadena: " + cadena + " -> " + (aceptada ? "ACEPTADA" : "NO ACEPTADA"));
+
+        // Mostrar la salida acumulada
+        System.out.println("\n=== Salida acumulada (PDF) ===");
+        for (String msg : Salida.salidaConsola) {
+            System.out.println(msg);
+        }
     }
 }

@@ -145,11 +145,13 @@ public class AFD {
                 Salida.agregarError(errorMsg, 0, i, simbolo);
                 return false;
             } else {
-                Salida.salidaConsola.add("[OK] " + estadoActual + " --" + simbolo + "--> " + estadoSiguiente);
+                //Salida.salidaConsola.add("[OK] " + estadoActual + " --" + simbolo + "--> " + estadoSiguiente);
                 estadoActual = estadoSiguiente;
             }
         }
         if (estadosAceptacion.contains(estadoActual)) {
+            // Generar grafico
+            exportarGraphviz();
             Salida.salidaConsola.add("[OK] Cadena aceptada. Estado final: " + estadoActual);
             return true;
         } else {
@@ -184,11 +186,113 @@ public class AFD {
         Salida.salidaConsola.add(sb.toString());
     }
 
+    // AFD a un archivo Graphviz DOT y genera un PNG en Output
+    public void exportarGraphviz() {
+
+        StringBuilder sb = new StringBuilder();
+        sb.append("digraph AFD {\n");
+        sb.append("    rankdir=LR;\n");
+        sb.append("    nodesep=1.0;\n");
+        sb.append("    ranksep=1.0;\n");
+        sb.append("    node [shape=circle, width=0.8, fixedsize=true, fontsize=18];\n");
+        // Estado inicial con flecha vacía
+        sb.append("    inicio [shape=point, width=0.2];\n");
+        sb.append("    inicio -> " + estadoInicial + ";\n");
+        // Estados de aceptación
+        for (String acept : estadosAceptacion) {
+            sb.append("    " + acept + " [shape=doublecircle, style=bold];\n");
+        }
+
+        // Calcular niveles de cada estado (BFS desde el inicial)
+        Map<String, Integer> niveles = new HashMap<>();
+        Queue<String> cola = new LinkedList<>();
+        niveles.put(estadoInicial, 0);
+        cola.add(estadoInicial);
+        while (!cola.isEmpty()) {
+            String actual = cola.poll();
+            int nivelActual = niveles.get(actual);
+            for (Map<String, String> trans : transiciones) {
+                String origen = trans.get("origen");
+                String destino = trans.get("destino");
+                if (origen.equals(actual) && !niveles.containsKey(destino)) {
+                    niveles.put(destino, nivelActual + 1);
+                    cola.add(destino);
+                }
+            }
+        }
+        // Agrupar estados por nivel
+        Map<Integer, List<String>> porNivel = new TreeMap<>();
+        for (String estado : estados) {
+            int nivel = niveles.getOrDefault(estado, 0);
+            porNivel.computeIfAbsent(nivel, k -> new ArrayList<>()).add(estado);
+        }
+        // Generar subgrafos rank=same por nivel
+        for (Map.Entry<Integer, List<String>> entry : porNivel.entrySet()) {
+            sb.append("    { rank=same; ");
+            for (String estado : entry.getValue()) {
+                sb.append(estado + "; ");
+            }
+            sb.append("}\n");
+        }
+
+        // Transiciones
+        for (Map<String, String> trans : transiciones) {
+            String origen = trans.get("origen");
+            String simbolo = trans.get("simbolo");
+            String destino = trans.get("destino");
+            sb.append("    " + origen + " -> " + destino + " [label=\"" + simbolo + "\", fontsize=16];\n");
+        }
+
+            // Cuadro de información en un subgrafo aparte, sin edges ni estilos que afecten el grafo principal
+            StringBuilder info = new StringBuilder();
+            info.append("Estados: " + String.join(", ", estados) + "\\l");
+            info.append("Alfabeto: " + String.join(", ", alfabeto) + "\\l");
+            info.append("Estado Inicial: " + estadoInicial + "\\l");
+            info.append("Estados de Aceptación: " + String.join(", ", estadosAceptacion) + "\\l");
+            info.append("Transiciones\\l");
+            for (Map<String, String> trans : transiciones) {
+                String origen = trans.get("origen");
+                String simbolo = trans.get("simbolo");
+                String destino = trans.get("destino");
+                info.append(origen + " --" + simbolo + "--> " + destino + "\\l");
+            }
+        sb.append("    subgraph cluster_info {\n");
+        sb.append("        label=\"\"; style=invis;\n");
+        sb.append("        info [shape=note, width=3, height=1, fixedsize=false, label=\"" + info.toString() + "\", fontsize=12, fontname=Courier, style=filled, fillcolor=\"#f9f9c5\"];\n");
+        sb.append("    }\n");
+
+        sb.append("}\n");
+
+        // Guardar archivo DOT y PNG con nombre AFD_nombre
+        String nombreArchivo = "AFD_" + nombre;
+        String carpeta = "Output/Img AFD/";
+        java.io.File dir = new java.io.File(carpeta);
+        if (!dir.exists()) dir.mkdirs();
+        String rutaDot = carpeta + nombreArchivo + ".dot";
+        String rutaPng = carpeta + nombreArchivo + ".png";
+        try {
+            java.nio.file.Files.write(java.nio.file.Paths.get(rutaDot), sb.toString().getBytes());
+        } catch (Exception e) {
+            System.err.println("[ERROR] No se pudo guardar el archivo DOT: " + e.getMessage());
+            return;
+        }
+
+        // Ejecutar Graphviz para generar PNG
+        try {
+            ProcessBuilder pb = new ProcessBuilder("dot", "-Tpng", rutaDot, "-o", rutaPng);
+            pb.redirectErrorStream(true);
+            Process p = pb.start();
+            p.waitFor();
+            System.out.println("[OK] Imagen generada en: " + rutaPng);
+        } catch (Exception e) {
+            System.err.println("[ERROR] No se pudo ejecutar Graphviz (dot): " + e.getMessage());
+        }
+    }
+
     public String getNombre() { return nombre; }
     public List<String> getEstados() { return estados; }    
     public List<String> getAlfabeto() { return alfabeto; }
     public String getEstadoInicial() { return estadoInicial; }
     public List<String> getEstadosAceptacion() { return estadosAceptacion; }
     public List<Map<String, String>> getTransiciones() { return transiciones; }
-
 }
