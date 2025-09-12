@@ -23,44 +23,44 @@ public class AP {
 
     // Validacion básica
     public void validarAP() {
-    if (estados == null || estados.isEmpty()) {
-        String msg = "[ERROR] El conjunto de estados no puede estar vacío";
-        Salida.agregarError(msg, 0, 0, "Estados");
-        Salida.salidaConsola.add(msg);
-    } else {
-        Salida.salidaConsola.add("[OK] Estados cargados: " + estados);
-    }
-    if (alfabeto == null || alfabeto.isEmpty()) {
-        String msg = "[ERROR] El alfabeto no puede estar vacío";
-        Salida.agregarError(msg, 0, 0, "Alfabeto");
-        Salida.salidaConsola.add(msg);
-    } else {
-        Salida.salidaConsola.add("[OK] Alfabeto cargado: " + alfabeto);
-    }
-    if (simbolosPila == null || simbolosPila.isEmpty()) {
-        String msg = "[ERROR] El conjunto de símbolos de pila no puede estar vacío";
-        Salida.agregarError(msg, 0, 0, "SimbolosPila");
-        Salida.salidaConsola.add(msg);
-    } else {
-        Salida.salidaConsola.add("[OK] Símbolos de pila cargados: " + simbolosPila);
-    }
-    if (estadoInicial == null || estadoInicial.isEmpty() || !estados.contains(estadoInicial)) {
-        String msg = "[ERROR] El estado inicial debe pertenecer al conjunto de estados";
-        Salida.agregarError(msg, 0, 0, "EstadoInicial");
-        Salida.salidaConsola.add(msg);
-    } else {
-        Salida.salidaConsola.add("[OK] Estado inicial cargado: " + estadoInicial);
-    }
-    if (estadosAceptacion == null || estadosAceptacion.isEmpty()) {
-        String msg = "[ERROR] Debe haber al menos un estado de aceptación";
-        Salida.agregarError(msg, 0, 0, "EstadosAceptacion");
-        Salida.salidaConsola.add(msg);
-    } else {
-        Salida.salidaConsola.add("[OK] Estados de aceptación cargados: " + estadosAceptacion);
-    }
+        if (estados == null || estados.isEmpty()) {
+            String msg = "[ERROR] El conjunto de estados no puede estar vacío";
+            Salida.agregarError(msg, 0, 0, "Estados");
+            Salida.salidaConsola.add(msg);
+        } else {
+            Salida.salidaConsola.add("[OK] Estados cargados: " + estados);
+        }
+        if (alfabeto == null || alfabeto.isEmpty()) {
+            String msg = "[ERROR] El alfabeto no puede estar vacío";
+            Salida.agregarError(msg, 0, 0, "Alfabeto");
+            Salida.salidaConsola.add(msg);
+        } else {
+            Salida.salidaConsola.add("[OK] Alfabeto cargado: " + alfabeto);
+        }
+        if (simbolosPila == null || simbolosPila.isEmpty()) {
+            String msg = "[ERROR] El conjunto de símbolos de pila no puede estar vacío";
+            Salida.agregarError(msg, 0, 0, "SimbolosPila");
+            Salida.salidaConsola.add(msg);
+        } else {
+            Salida.salidaConsola.add("[OK] Símbolos de pila cargados: " + simbolosPila);
+        }
+        if (estadoInicial == null || estadoInicial.isEmpty() || !estados.contains(estadoInicial)) {
+            String msg = "[ERROR] El estado inicial debe pertenecer al conjunto de estados";
+            Salida.agregarError(msg, 0, 0, "EstadoInicial");
+            Salida.salidaConsola.add(msg);
+        } else {
+            Salida.salidaConsola.add("[OK] Estado inicial cargado: " + estadoInicial);
+        }
+        if (estadosAceptacion == null || estadosAceptacion.isEmpty()) {
+            String msg = "[ERROR] Debe haber al menos un estado de aceptación";
+            Salida.agregarError(msg, 0, 0, "EstadosAceptacion");
+            Salida.salidaConsola.add(msg);
+        } else {
+            Salida.salidaConsola.add("[OK] Estados de aceptación cargados: " + estadosAceptacion);
+        }
 
-    validarTransiciones();
-}
+        validarTransiciones();
+    }
 
     // Validar que no haya ambigüedad en las transiciones
     public void validarTransiciones() {
@@ -82,55 +82,93 @@ public class AP {
     public Map<String, String> obtenerTransicion(String estado, String entrada, String tope) {
         for (Map<String, String> trans : transiciones) {
             if (trans.get("origen") != null && trans.get("entrada") != null && trans.get("tope") != null) {
-                if (trans.get("origen").equals(estado) && trans.get("entrada").equals(entrada) && trans.get("tope").equals(tope)) {
+                boolean estadoCoincide = trans.get("origen").equals(estado);
+                boolean entradaCoincide = trans.get("entrada").equals(entrada);
+                boolean topeCoincide = trans.get("tope").equals(tope) || trans.get("tope").equals("$"); 
+                // Si tope = $ en la transición, significa "ignorar tope"
+                
+                if (estadoCoincide && entradaCoincide && topeCoincide) {
                     return trans;
                 }
             }
         }
-        String errorMsg = "[ERROR] No existe transición para estado '" + estado + "' con entrada '" + entrada + "' y tope '" + tope + "'.";
-        Salida.salidaConsola.add(errorMsg);
-        Salida.agregarError(errorMsg, 0, 0, entrada);
         return null;
     }
 
-    // Valida una cadena y agrega mensajes a salidaConsola
     public boolean validarCadena(String cadena) {
-        String estadoActual = estadoInicial;
-        Stack<String> pila = new Stack<>();
-        pila.push("$"); // Símbolo inicial de pila
-        Salida.salidaConsola.add("[INFO] Validando cadena AP: " + cadena);
-        for (int i = 0; i <= cadena.length(); i++) {
-            String entrada = (i < cadena.length()) ? String.valueOf(cadena.charAt(i)) : "$";
-            String tope = pila.isEmpty() ? "$" : pila.peek();
-            Map<String, String> trans = obtenerTransicion(estadoActual, entrada, tope);
-            if (trans == null) {
-                String errorMsg = "[ERROR] No existe transición para estado '" + estadoActual + "' con entrada '" + entrada + "' y tope '" + tope + "' en posición " + i;
-                Salida.salidaConsola.add(errorMsg);
-                Salida.agregarError(errorMsg, 0, i, entrada);
-                return false;
-            } else {
-                String apilar = trans.get("apilar");
-                String destino = trans.get("destino");
-                Salida.salidaConsola.add("[OK] " + estadoActual + " (" + entrada + ", " + tope + ") -> " + destino + " : apilar(" + apilar + ")");
-                // Manejo de la pila
-                if (!pila.isEmpty()) pila.pop();
-                if (apilar != null && !apilar.equals("$") && !apilar.isEmpty()) {
-                    for (int j = apilar.length() - 1; j >= 0; j--) {
-                        pila.push(String.valueOf(apilar.charAt(j)));
-                    }
-                }
-                estadoActual = destino;
-            }
-        }
-        if (estadosAceptacion.contains(estadoActual)) {
-            Salida.salidaConsola.add("[OK] Cadena aceptada por AP. Estado final: " + estadoActual);
-            return true;
-        } else {
-            String errorMsg = "[ERROR] Cadena rechazada por AP. Estado final: " + estadoActual + " no es de aceptación.";
-            Salida.salidaConsola.add(errorMsg);
-            Salida.agregarError(errorMsg, 0, cadena.length(), "");
+        if (cadena == null || cadena.isEmpty()) {
+            Salida.salidaConsola.add("[ERROR] Cadena vacía. No se puede validar.\n");
+            Salida.agregarError("Cadena vacía", 0, 0, "");
             return false;
         }
+        Stack<String> pila = new Stack<>();
+        pila.push("$"); // símbolo inicial de la pila
+        String estadoActual = estadoInicial;
+        int posicion = 0;
+
+        Salida.salidaConsola.add("[INFO] Validando cadena AP: " + cadena);
+
+        while (posicion < cadena.length() || !pila.isEmpty()) {
+            String simboloEntrada = (posicion < cadena.length()) ? 
+                                    String.valueOf(cadena.charAt(posicion)) : "$";
+            String topePila = pila.isEmpty() ? "$" : pila.peek();
+
+            // Primero intentamos transición normal
+            Map<String, String> trans = obtenerTransicion(estadoActual, simboloEntrada, topePila);
+
+            // Si no hay transición normal, intentamos lambda
+            if (trans == null && !simboloEntrada.equals("$")) {
+                trans = obtenerTransicion(estadoActual, "$", topePila);
+                simboloEntrada = "$"; // estamos aplicando lambda
+            }
+
+            // Si no hay transición posible, la cadena se rechaza
+            if (trans == null) {
+                Salida.salidaConsola.add("[ERROR] Cadena rechazada en estado '" + estadoActual +
+                                        "' con entrada '" + simboloEntrada + "' y tope '" + topePila + "'" + "\n");
+                Salida.agregarError("Cadena rechazada", 0, posicion, simboloEntrada);
+                return false;
+            }
+
+            // Aplicar transición
+            String destino = trans.get("destino");
+            String apilar = trans.get("apilar");
+            String topeEsperado = trans.get("tope");
+
+            //Salida.salidaConsola.add("[OK] " + estadoActual + " (" + simboloEntrada + ", " + topePila +
+            //                        ") -> " + destino + " : apilar(" + apilar + ")");
+
+            // Desapilar si la transición requiere un tope específico
+            if (!topeEsperado.equals("$") && !pila.isEmpty()) {
+                pila.pop();
+            }
+
+            // Apilar los símbolos indicados en la transición
+            if (apilar != null && !apilar.equals("$") && !apilar.isEmpty()) {
+                for (int j = apilar.length() - 1; j >= 0; j--) {
+                    pila.push(String.valueOf(apilar.charAt(j)));
+                }
+            }
+
+            // Avanzar en la cadena solo si no es lambda
+            if (!simboloEntrada.equals("$")) {
+                posicion++;
+            }
+
+            // Actualizar estado
+            estadoActual = destino;
+
+            // Si ya consumimos toda la cadena y estamos en un estado de aceptación, terminar
+            if (posicion == cadena.length() && estadosAceptacion.contains(estadoActual)) {
+                Salida.salidaConsola.add("[OK] Cadena aceptada. Estado final: " + estadoActual + "\n");
+                return true;
+            }
+        }
+
+        // Si salimos del bucle sin aceptar, cadena rechazada
+        Salida.salidaConsola.add("\n[ERROR] Cadena rechazada. Estado final: " + estadoActual);
+        Salida.agregarError("\nCadena rechazada", 0, posicion, "");
+        return false;
     }
 
     // Imprimir información del AP
