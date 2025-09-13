@@ -1,0 +1,28 @@
+digraph AFD {
+    rankdir=LR;
+    nodesep=1.0;
+    ranksep=1.0;
+    node [shape=circle, width=0.8, fixedsize=true, fontsize=18];
+    inicio [shape=point, width=0.2];
+    inicio -> E0;
+    E7 [shape=doublecircle, style=bold];
+    { rank=same; E0; }
+    { rank=same; E1; E2; E3; }
+    { rank=same; E4; E6; }
+    { rank=same; E7; }
+    E0 -> E1 [label="a", fontsize=16];
+    E0 -> E2 [label="b", fontsize=16];
+    E0 -> E3 [label="c", fontsize=16];
+    E1 -> E1 [label="a", fontsize=16];
+    E1 -> E4 [label="c", fontsize=16];
+    E2 -> E5 [label="b", fontsize=16];
+    E3 -> E3 [label="c", fontsize=16];
+    E3 -> E6 [label="b", fontsize=16];
+    E4 -> E6 [label="b", fontsize=16];
+    E5 -> E4 [label="c", fontsize=16];
+    E6 -> E7 [label="a", fontsize=16];
+    subgraph cluster_info {
+        label=""; style=invis;
+        info [shape=note, width=3, height=1, fixedsize=false, label="Estados: E0, E1, E2, E3, E4, E6, E7\lAlfabeto: a, b, c\lEstado Inicial: E0\lEstados de Aceptación: E7\lTransiciones\lE0 --a--> E1\lE0 --b--> E2\lE0 --c--> E3\lE1 --a--> E1\lE1 --c--> E4\lE2 --b--> E5\lE3 --c--> E3\lE3 --b--> E6\lE4 --b--> E6\lE5 --c--> E4\lE6 --a--> E7\l", fontsize=12, fontname=Courier, style=filled, fillcolor="#f9f9c5"];
+    }
+}

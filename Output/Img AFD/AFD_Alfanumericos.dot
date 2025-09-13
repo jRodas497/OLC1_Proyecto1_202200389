@@ -1,0 +1,33 @@
+digraph AFD {
+    rankdir=LR;
+    nodesep=1.0;
+    ranksep=1.0;
+    node [shape=circle, width=0.8, fixedsize=true, fontsize=18];
+    inicio [shape=point, width=0.2];
+    inicio -> S0;
+    S3 [shape=doublecircle, style=bold];
+    S6 [shape=doublecircle, style=bold];
+    S7 [shape=doublecircle, style=bold];
+    { rank=same; S0; }
+    { rank=same; S1; S2; S3; }
+    { rank=same; S4; S5; }
+    { rank=same; S6; S7; }
+    { rank=same; S8; }
+    S0 -> S1 [label="a", fontsize=16];
+    S0 -> S2 [label="x", fontsize=16];
+    S0 -> S3 [label="1", fontsize=16];
+    S0 -> S3 [label="0", fontsize=16];
+    S1 -> S4 [label="b", fontsize=16];
+    S1 -> S2 [label="x", fontsize=16];
+    S2 -> S5 [label="y", fontsize=16];
+    S3 -> S3 [label="0", fontsize=16];
+    S3 -> S3 [label="1", fontsize=16];
+    S4 -> S6 [label="c", fontsize=16];
+    S5 -> S7 [label="z", fontsize=16];
+    S6 -> S8 [label="a", fontsize=16];
+    S8 -> S4 [label="b", fontsize=16];
+    subgraph cluster_info {
+        label=""; style=invis;
+        info [shape=note, width=3, height=1, fixedsize=false, label="Estados: S0, S1, S2, S3, S4, S5, S6, S7, S8\lAlfabeto: a, b, c, x, y, z, 0, 1\lEstado Inicial: S0\lEstados de Aceptación: S3, S6, S7\lTransiciones\lS0 --a--> S1\lS0 --x--> S2\lS0 --1--> S3\lS0 --0--> S3\lS1 --b--> S4\lS1 --x--> S2\lS2 --y--> S5\lS3 --0--> S3\lS3 --1--> S3\lS4 --c--> S6\lS5 --z--> S7\lS6 --a--> S8\lS8 --b--> S4\l", fontsize=12, fontname=Courier, style=filled, fillcolor="#f9f9c5"];
+    }
+}

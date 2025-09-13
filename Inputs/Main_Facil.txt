@@ -1,0 +1,121 @@
+import Models.*;
+import java.util.*;
+public class Main {
+    public static void main(String[] args) {
+        // ==============================================================
+        //                      Archivo Fácil
+        // ==============================================================
+        // --- AFD_1 ---
+        List<String> estados1 = Arrays.asList("S", "A", "B");
+        List<String> alfabeto1 = Arrays.asList("0", "1");
+        String estadoInicial1 = "S";
+        List<String> aceptacion1 = Arrays.asList("B");
+        List<Map<String, String>> transiciones1 = new ArrayList<>();
+        transiciones1.add(Map.of("origen", "S", "simbolo", "0", "destino", "A"));
+        transiciones1.add(Map.of("origen", "S", "simbolo", "1", "destino", "B"));
+        transiciones1.add(Map.of("origen", "A", "simbolo", "0", "destino", "A"));
+        transiciones1.add(Map.of("origen", "A", "simbolo", "1", "destino", "B"));
+        transiciones1.add(Map.of("origen", "B", "simbolo", "0", "destino", "B"));
+        transiciones1.add(Map.of("origen", "B", "simbolo", "1", "destino", "A"));
+        AFD afd1 = new AFD("AFD_1", estados1, alfabeto1, estadoInicial1, aceptacion1, transiciones1);
+
+        // --- AFD_2 ---
+        List<String> estados2 = Arrays.asList("q0", "q1");
+        List<String> alfabeto2 = Arrays.asList("a", "b");
+        String estadoInicial2 = "q0";
+        List<String> aceptacion2 = Arrays.asList("q1");
+        List<Map<String, String>> transiciones2 = new ArrayList<>();
+        transiciones2.add(Map.of("origen", "q0", "simbolo", "a", "destino", "q1"));
+        transiciones2.add(Map.of("origen", "q0", "simbolo", "b", "destino", "q0"));
+        transiciones2.add(Map.of("origen", "q1", "simbolo", "a", "destino", "q0"));
+        transiciones2.add(Map.of("origen", "q1", "simbolo", "b", "destino", "q1"));
+        AFD afd2 = new AFD("AFD_2", estados2, alfabeto2, estadoInicial2, aceptacion2, transiciones2);
+
+        // --- AFD_3 ---
+        List<String> estados3 = Arrays.asList("q0", "q1", "q2");
+        List<String> alfabeto3 = Arrays.asList("0", "1");
+        String estadoInicial3 = "q0";
+        List<String> aceptacion3 = Arrays.asList("q2");
+        List<Map<String, String>> transiciones3 = new ArrayList<>();
+        transiciones3.add(Map.of("origen", "q0", "simbolo", "0", "destino", "q1"));
+        transiciones3.add(Map.of("origen", "q0", "simbolo", "1", "destino", "q0"));
+        transiciones3.add(Map.of("origen", "q1", "simbolo", "0", "destino", "q2"));
+        transiciones3.add(Map.of("origen", "q1", "simbolo", "1", "destino", "q0"));
+        transiciones3.add(Map.of("origen", "q2", "simbolo", "0", "destino", "q2"));
+        transiciones3.add(Map.of("origen", "q2", "simbolo", "1", "destino", "q1"));
+        AFD afd3 = new AFD("AFD_3", estados3, alfabeto3, estadoInicial3, aceptacion3, transiciones3);
+        
+        // --- AP_1 ---
+        List<String> estadosAP1 = Arrays.asList("I", "A", "F");
+        List<String> alfabetoAP1 = Arrays.asList("a", "b");
+        List<String> pilaAP1 = Arrays.asList("a", "#");
+        String estadoInicialAP1 = "I";
+        List<String> aceptacionAP1 = Arrays.asList("F");
+        List<Map<String, String>> transicionesAP1 = new ArrayList<>();
+        transicionesAP1.add(Map.of("origen", "I", "entrada", "$", "tope", "$", "destino", "A", "apilar", "#"));
+        transicionesAP1.add(Map.of("origen", "A", "entrada", "a", "tope", "$", "destino", "A", "apilar", "a"));
+        transicionesAP1.add(Map.of("origen", "A", "entrada", "b", "tope", "a", "destino", "A", "apilar", "$"));
+        transicionesAP1.add(Map.of("origen", "A", "entrada", "$", "tope", "#", "destino", "F", "apilar", "$"));
+        AP ap1 = new AP("AP_1", estadosAP1, alfabetoAP1, pilaAP1, estadoInicialAP1, aceptacionAP1, transicionesAP1);
+
+        // --- AP_2 ---
+        List<String> estadosAP2 = Arrays.asList("q0", "q1", "qf");
+        List<String> alfabetoAP2 = Arrays.asList("0", "1");
+        List<String> pilaAP2 = Arrays.asList("0", "#");
+        String estadoInicialAP2 = "q0";
+        List<String> aceptacionAP2 = Arrays.asList("qf");
+        List<Map<String, String>> transicionesAP2 = new ArrayList<>();
+        transicionesAP2.add(Map.of("origen", "q0", "entrada", "$", "tope", "$", "destino", "q1", "apilar", "#"));
+        transicionesAP2.add(Map.of("origen", "q1", "entrada", "0", "tope", "$", "destino", "q1", "apilar", "0"));
+        transicionesAP2.add(Map.of("origen", "q1", "entrada", "1", "tope", "0", "destino", "q1", "apilar", "$"));
+        transicionesAP2.add(Map.of("origen", "q1", "entrada", "$", "tope", "#", "destino", "qf", "apilar", "$"));
+        AP ap2 = new AP("AP_2", estadosAP2, alfabetoAP2, pilaAP2, estadoInicialAP2, aceptacionAP2, transicionesAP2);
+        
+        // Validar y mostrar info de AFD_1
+        afd1.validarAFD();
+        afd1.mostrarInformacion();
+        String[] cadenas_afd1 = {"00100", "100111"};
+        for (String cadena_afd1 : cadenas_afd1) {
+            boolean aceptada_afd1 = afd1.validarCadena(cadena_afd1);
+            System.out.println("Cadena: " + cadena_afd1 + " -> " + (aceptada_afd1 ? "ACEPTADA" : "NO ACEPTADA"));
+        }
+        // Validar y mostrar info de AFD_2
+        afd2.validarAFD();
+        afd2.mostrarInformacion();
+        String[] cadenas_afd2 = {"bbabb", "aaaab"};
+        for (String cadena_afd2 : cadenas_afd2) {
+            boolean aceptada_afd2 = afd2.validarCadena(cadena_afd2);
+            System.out.println("Cadena: " + cadena_afd2 + " -> " + (aceptada_afd2 ? "ACEPTADA" : "NO ACEPTADA"));
+        }
+        // Validar y mostrar info de AFD_3
+        afd3.validarAFD();
+        afd3.mostrarInformacion();
+        String[] cadenas_afd3 = {"11000000", "110011"};
+        for (String cadena_afd3 : cadenas_afd3) {
+            boolean aceptada_afd3 = afd3.validarCadena(cadena_afd3);
+            System.out.println("Cadena: " + cadena_afd3 + " -> " + (aceptada_afd3 ? "ACEPTADA" : "NO ACEPTADA"));
+        }
+        // Validar y mostrar info de AP_1
+        ap1.validarAP();
+        ap1.mostrarInformacion();
+        // Validar cadena para AP_1
+        String cadena_ap1 = "aabb";
+        boolean aceptada_ap1 = ap1.validarCadena(cadena_ap1);
+        System.out.println("AP_1(\"" + cadena_ap1 + "\") -> " + (aceptada_ap1 ? "ACEPTADA" : "NO ACEPTADA"));
+
+        // Validar y mostrar info de AP_2
+        ap2.validarAP();
+        ap2.mostrarInformacion();
+        // Validar cadena para AP_2
+        String cadena_ap2 = "0011";
+        boolean aceptada_ap2 = ap2.validarCadena(cadena_ap2);
+        System.out.println("AP_2(\"" + cadena_ap2 + "\") -> " + (aceptada_ap2 ? "ACEPTADA" : "NO ACEPTADA"));
+
+        // Mostrar la salida acumulada
+        System.out.println("\n=== Salida acumulada (Archivo Fácil) ===");
+        for (String msg : Salida.salidaConsola) {
+            System.out.println(msg);
+            Salida.limpiarSalida();
+        }
+    }
+}

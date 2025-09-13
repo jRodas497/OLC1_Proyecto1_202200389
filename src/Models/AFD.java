@@ -152,11 +152,13 @@ public class AFD {
         }
         if (estadosAceptacion.contains(estadoActual)) {
             Salida.salidaConsola.add("[OK] Cadena aceptada. Estado final: " + estadoActual);
+            exportarGraphviz();
             return true;
         } else {
             String errorMsg = "[ERROR] Cadena rechazada. Estado final: " + estadoActual + " no es de aceptación.";
             Salida.salidaConsola.add(errorMsg);
             Salida.agregarError(errorMsg, 0, cadena.length(), "");
+            exportarGraphviz();
             return false;
         }
     }

@@ -1,0 +1,102 @@
+import Models.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        // ==============================================================
+        //                          Archivo Medio
+        // ==============================================================
+        // --- AFD_4 ---
+        List<String> estados4 = Arrays.asList("A", "B", "C", "D");
+        List<String> alfabeto4 = Arrays.asList("x", "y");
+        String estadoInicial4 = "A";
+        List<String> aceptacion4 = Arrays.asList("D");
+        List<Map<String, String>> transiciones4 = new ArrayList<>();
+        transiciones4.add(Map.of("origen", "A", "simbolo", "x", "destino", "B"));
+        transiciones4.add(Map.of("origen", "A", "simbolo", "y", "destino", "A"));
+        transiciones4.add(Map.of("origen", "B", "simbolo", "x", "destino", "C"));
+        transiciones4.add(Map.of("origen", "B", "simbolo", "y", "destino", "A"));
+        transiciones4.add(Map.of("origen", "C", "simbolo", "x", "destino", "D"));
+        transiciones4.add(Map.of("origen", "C", "simbolo", "y", "destino", "B"));
+        transiciones4.add(Map.of("origen", "D", "simbolo", "x", "destino", "D"));
+        transiciones4.add(Map.of("origen", "D", "simbolo", "y", "destino", "D"));
+        AFD afd4 = new AFD("AFD_4", estados4, alfabeto4, estadoInicial4, aceptacion4, transiciones4);
+
+        // --- AFD_5 ---
+        List<String> estados5 = Arrays.asList("s0", "s1", "s2", "s3");
+        List<String> alfabeto5 = Arrays.asList("0", "1");
+        String estadoInicial5 = "s0";
+        List<String> aceptacion5 = Arrays.asList("s3");
+        List<Map<String, String>> transiciones5 = new ArrayList<>();
+        transiciones5.add(Map.of("origen", "s0", "simbolo", "0", "destino", "s1"));
+        transiciones5.add(Map.of("origen", "s0", "simbolo", "1", "destino", "s2"));
+        transiciones5.add(Map.of("origen", "s1", "simbolo", "0", "destino", "s1"));
+        transiciones5.add(Map.of("origen", "s1", "simbolo", "1", "destino", "s3"));
+        transiciones5.add(Map.of("origen", "s2", "simbolo", "0", "destino", "s3"));
+        transiciones5.add(Map.of("origen", "s2", "simbolo", "1", "destino", "s2"));
+        transiciones5.add(Map.of("origen", "s3", "simbolo", "0", "destino", "s3"));
+        transiciones5.add(Map.of("origen", "s3", "simbolo", "1", "destino", "s3"));
+        AFD afd5 = new AFD("AFD_5", estados5, alfabeto5, estadoInicial5, aceptacion5, transiciones5);
+
+        // --- AFD_6 ---
+        List<String> estados6 = Arrays.asList("p0", "p1", "p2", "p3");
+        List<String> alfabeto6 = Arrays.asList("a", "b");
+        String estadoInicial6 = "p0";
+        List<String> aceptacion6 = Arrays.asList("p2", "p3");
+        List<Map<String, String>> transiciones6 = new ArrayList<>();
+        transiciones6.add(Map.of("origen", "p0", "simbolo", "a", "destino", "p1"));
+        transiciones6.add(Map.of("origen", "p0", "simbolo", "b", "destino", "p0"));
+        transiciones6.add(Map.of("origen", "p1", "simbolo", "a", "destino", "p2"));
+        transiciones6.add(Map.of("origen", "p1", "simbolo", "b", "destino", "p1"));
+        transiciones6.add(Map.of("origen", "p2", "simbolo", "a", "destino", "p3"));
+        transiciones6.add(Map.of("origen", "p2", "simbolo", "b", "destino", "p2"));
+        transiciones6.add(Map.of("origen", "p3", "simbolo", "a", "destino", "p3"));
+        transiciones6.add(Map.of("origen", "p3", "simbolo", "b", "destino", "p3"));
+        AFD afd6 = new AFD("AFD_6", estados6, alfabeto6, estadoInicial6, aceptacion6, transiciones6);
+
+        // --- AP_3 ---
+        List<String> estadosAP3 = Arrays.asList("p0", "p1", "pf");
+        List<String> alfabetoAP3 = Arrays.asList("a", "b");
+        List<String> pilaAP3 = Arrays.asList("a", "#");
+        String estadoInicialAP3 = "p0";
+        List<String> aceptacionAP3 = Arrays.asList("pf");
+        List<Map<String, String>> transicionesAP3 = new ArrayList<>();
+        transicionesAP3.add(Map.of("origen", "p0", "entrada", "$", "tope", "$", "destino", "p1", "apilar", "#"));
+        transicionesAP3.add(Map.of("origen", "p1", "entrada", "a", "tope", "$", "destino", "p1", "apilar", "a"));
+        transicionesAP3.add(Map.of("origen", "p1", "entrada", "b", "tope", "a", "destino", "p1", "apilar", "$"));
+        transicionesAP3.add(Map.of("origen", "p1", "entrada", "$", "tope", "#", "destino", "pf", "apilar", "$"));
+        AP ap3 = new AP("AP_3", estadosAP3, alfabetoAP3, pilaAP3, estadoInicialAP3, aceptacionAP3, transicionesAP3);
+
+        // --- AP_4 ---
+        List<String> estadosAP4 = Arrays.asList("s", "t", "u", "f");
+        List<String> alfabetoAP4 = Arrays.asList("0", "1");
+        List<String> pilaAP4 = Arrays.asList("0", "1", "#");
+        String estadoInicialAP4 = "s";
+        List<String> aceptacionAP4 = Arrays.asList("f");
+        List<Map<String, String>> transicionesAP4 = new ArrayList<>();
+        transicionesAP4.add(Map.of("origen", "s", "entrada", "$", "tope", "$", "destino", "t", "apilar", "#"));
+        transicionesAP4.add(Map.of("origen", "t", "entrada", "0", "tope", "$", "destino", "t", "apilar", "0"));
+        transicionesAP4.add(Map.of("origen", "t", "entrada", "1", "tope", "0", "destino", "u", "apilar", "$"));
+        transicionesAP4.add(Map.of("origen", "u", "entrada", "1", "tope", "0", "destino", "u", "apilar", "$"));
+        transicionesAP4.add(Map.of("origen", "u", "entrada", "$", "tope", "#", "destino", "f", "apilar", "$"));
+        AP ap4 = new AP("AP_4", estadosAP4, alfabetoAP4, pilaAP4, estadoInicialAP4, aceptacionAP4, transicionesAP4);
+
+        // ==============================================================
+        //                  Pruebas de validación de cadenas
+        // ==============================================================
+        afd4.mostrarInformacion();
+        /* afd5.mostrarInformacion();
+        afd6.mostrarInformacion();
+        ap3.mostrarInformacion(); */
+        ap4.mostrarInformacion();
+        
+        // --- Comprobaciones de cadenas ---
+        System.out.println("AFD_4(\"yxxy\") -> " + (afd4.validarCadena("yxxy") ? "ACEPTADA" : "NO ACEPTADA"));
+        System.out.println("AFD_5(\"1010\") -> " + (afd5.validarCadena("1010") ? "ACEPTADA" : "NO ACEPTADA"));
+        System.out.println("AFD_5(\"11\") -> " + (afd5.validarCadena("11") ? "ACEPTADA" : "NO ACEPTADA"));
+        System.out.println("AFD_6(\"abbaaa\") -> " + (afd6.validarCadena("abbaaa") ? "ACEPTADA" : "NO ACEPTADA"));
+        System.out.println("AFD_6(\"bab\") -> " + (afd6.validarCadena("bab") ? "ACEPTADA" : "NO ACEPTADA"));
+        System.out.println("AP_3(\"aaabb\") -> " + (ap3.validarCadena("aaabb") ? "ACEPTADA" : "NO ACEPTADA"));
+        System.out.println("AP_4(\"0011\") -> " + (ap4.validarCadena("0011") ? "ACEPTADA" : "NO ACEPTADA"));
+    }
+}

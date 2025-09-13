@@ -19,7 +19,7 @@ import java_cup.runtime.XMLElement;
 public class Parser extends java_cup.runtime.lr_parser {
 
  public final Class getSymbolContainer() {
-    return Terminal.class;
+    return sym.class;
 }
 
   /** Default constructor. */
@@ -446,7 +446,6 @@ class CUP$Parser$actions {
             final AFD automata_afd = new AFD(n, estados, alfabeto, inicial, aceptacion, trans);
             RESULT = new Models.Abstractas.Instruccion() {
                 public void ejecutar() {
-                    System.out.println("Validando AFD...");
                     automata_afd.validarAFD();
                     automata_afd.mostrarInformacion();
                     Parser.listaAFD.add(automata_afd);

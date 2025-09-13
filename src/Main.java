@@ -1,347 +1,135 @@
-
-import Vistas.MainView;
+import Models.AFD;
+import Models.AP;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
 
 public class Main {
     public static void main(String[] args) {
-        try {
-            MainView.main(new String[0]);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        // ==============================================================
+        //                          Archivo Dificil
+        // ==============================================================
+        // --- AFD Alfabeticos ---
+        List<String> estadosAlfabeticos = Arrays.asList("E0", "E1", "E2", "E3", "E4", "E5", "E6");
+        List<String> alfabetoAlfabeticos = Arrays.asList("a", "b", "c", "d", "h");
+        String estadoInicialAlfabeticos = "E0";
+        List<String> aceptacionAlfabeticos = Arrays.asList("E4");
+        List<Map<String, String>> transicionesAlfabeticos = new ArrayList<>();
+        transicionesAlfabeticos.add(Map.of("origen", "E0", "simbolo", "h", "destino", "E1"));
+        transicionesAlfabeticos.add(Map.of("origen", "E0", "simbolo", "b", "destino", "E2"));
+        transicionesAlfabeticos.add(Map.of("origen", "E0", "simbolo", "c", "destino", "E3"));
+        transicionesAlfabeticos.add(Map.of("origen", "E0", "simbolo", "a", "destino", "E4"));
+        transicionesAlfabeticos.add(Map.of("origen", "E1", "simbolo", "b", "destino", "E2"));
+        transicionesAlfabeticos.add(Map.of("origen", "E1", "simbolo", "c", "destino", "E3"));
+        transicionesAlfabeticos.add(Map.of("origen", "E1", "simbolo", "a", "destino", "E4"));
+        transicionesAlfabeticos.add(Map.of("origen", "E2", "simbolo", "c", "destino", "E4"));
+        transicionesAlfabeticos.add(Map.of("origen", "E3", "simbolo", "d", "destino", "E4"));
+        transicionesAlfabeticos.add(Map.of("origen", "E4", "simbolo", "a", "destino", "E4"));
+        transicionesAlfabeticos.add(Map.of("origen", "E4", "simbolo", "b", "destino", "E5"));
+        transicionesAlfabeticos.add(Map.of("origen", "E4", "simbolo", "c", "destino", "E6"));
+        transicionesAlfabeticos.add(Map.of("origen", "E5", "simbolo", "c", "destino", "E4"));
+        transicionesAlfabeticos.add(Map.of("origen", "E6", "simbolo", "d", "destino", "E4"));
+        AFD afdAlfabeticos = new AFD("Alfabeticos", estadosAlfabeticos, alfabetoAlfabeticos, estadoInicialAlfabeticos, aceptacionAlfabeticos, transicionesAlfabeticos);
 
-        /*List<String> estados = Arrays.asList("S", "A", "B", "C");
-        List<String> alfabeto = Arrays.asList("0", "1");
-        String estadoInicial = "S";
-        List<String> estadosAceptacion = Arrays.asList("B", "C");
-        List<Map<String, String>> transiciones = new ArrayList<>();
+        // --- AFD Alfanumericos ---
+        List<String> estadosAlfanumericos = Arrays.asList("S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8");
+        List<String> alfabetoAlfanumericos = Arrays.asList("a", "b", "c", "x", "y", "z", "0", "1");
+        String estadoInicialAlfanumericos = "S0";
+        List<String> aceptacionAlfanumericos = Arrays.asList("S3", "S6", "S7");
+        List<Map<String, String>> transicionesAlfanumericos = new ArrayList<>();
+        transicionesAlfanumericos.add(Map.of("origen", "S0", "simbolo", "a", "destino", "S1"));
+        transicionesAlfanumericos.add(Map.of("origen", "S0", "simbolo", "x", "destino", "S2"));
+        transicionesAlfanumericos.add(Map.of("origen", "S0", "simbolo", "1", "destino", "S3"));
+        transicionesAlfanumericos.add(Map.of("origen", "S0", "simbolo", "0", "destino", "S3"));
+        transicionesAlfanumericos.add(Map.of("origen", "S1", "simbolo", "b", "destino", "S4"));
+        transicionesAlfanumericos.add(Map.of("origen", "S1", "simbolo", "x", "destino", "S2"));
+        transicionesAlfanumericos.add(Map.of("origen", "S2", "simbolo", "y", "destino", "S5"));
+        transicionesAlfanumericos.add(Map.of("origen", "S3", "simbolo", "0", "destino", "S3"));
+        transicionesAlfanumericos.add(Map.of("origen", "S3", "simbolo", "1", "destino", "S3"));
+        transicionesAlfanumericos.add(Map.of("origen", "S4", "simbolo", "c", "destino", "S6"));
+        transicionesAlfanumericos.add(Map.of("origen", "S5", "simbolo", "z", "destino", "S7"));
+        transicionesAlfanumericos.add(Map.of("origen", "S6", "simbolo", "a", "destino", "S8"));
+        transicionesAlfanumericos.add(Map.of("origen", "S8", "simbolo", "b", "destino", "S4"));
+        AFD afdAlfanumericos = new AFD("Alfanumericos", estadosAlfanumericos, alfabetoAlfanumericos, estadoInicialAlfanumericos, aceptacionAlfanumericos, transicionesAlfanumericos);
 
-        // S -> 1, A | 0, B
-        Map<String, String> t1 = new HashMap<>();
-        t1.put("origen", "S"); 
-        t1.put("simbolo", "1"); 
-        t1.put("destino", "A");
-        Map<String, String> t2 = new HashMap<>();
-        t2.put("origen", "S"); 
-        t2.put("simbolo", "0"); 
-        t2.put("destino", "B");
-        // A -> 1, A | 0, B
-        Map<String, String> t3 = new HashMap<>();
-        t3.put("origen", "A"); 
-        t3.put("simbolo", "1"); 
-        t3.put("destino", "A");
-        Map<String, String> t4 = new HashMap<>();
-        t4.put("origen", "A"); 
-        t4.put("simbolo", "0"); 
-        t4.put("destino", "B");
-        // B -> 0, C | 1, A
-        Map<String, String> t5 = new HashMap<>();
-        t5.put("origen", "B"); 
-        t5.put("simbolo", "0"); 
-        t5.put("destino", "C");
-        Map<String, String> t6 = new HashMap<>();
-        t6.put("origen", "B"); 
-        t6.put("simbolo", "1"); 
-        t6.put("destino", "A");
-        // C -> 1, A
-        Map<String, String> t7 = new HashMap<>();
-        t7.put("origen", "C"); 
-        t7.put("simbolo", "1"); 
-        t7.put("destino", "A");
+        // --- AFD Letras ---
+        List<String> estadosLetras = Arrays.asList("E0", "E1", "E2", "E3", "E4", "E6", "E7");
+        List<String> alfabetoLetras = Arrays.asList("a", "b", "c");
+        String estadoInicialLetras = "E0";
+        List<String> aceptacionLetras = Arrays.asList("E7");
+        List<Map<String, String>> transicionesLetras = new ArrayList<>();
+        transicionesLetras.add(Map.of("origen", "E0", "simbolo", "a", "destino", "E1"));
+        transicionesLetras.add(Map.of("origen", "E0", "simbolo", "b", "destino", "E2"));
+        transicionesLetras.add(Map.of("origen", "E0", "simbolo", "c", "destino", "E3"));
+        transicionesLetras.add(Map.of("origen", "E1", "simbolo", "a", "destino", "E1"));
+        transicionesLetras.add(Map.of("origen", "E1", "simbolo", "c", "destino", "E4"));
+        transicionesLetras.add(Map.of("origen", "E2", "simbolo", "b", "destino", "E5"));
+        transicionesLetras.add(Map.of("origen", "E3", "simbolo", "c", "destino", "E3"));
+        transicionesLetras.add(Map.of("origen", "E3", "simbolo", "b", "destino", "E6"));
+        transicionesLetras.add(Map.of("origen", "E4", "simbolo", "b", "destino", "E6"));
+        transicionesLetras.add(Map.of("origen", "E5", "simbolo", "c", "destino", "E4"));
+        transicionesLetras.add(Map.of("origen", "E6", "simbolo", "a", "destino", "E7"));
+        AFD afdLetras = new AFD("Letras", estadosLetras, alfabetoLetras, estadoInicialLetras, aceptacionLetras, transicionesLetras);
 
-        transiciones.add(t1); transiciones.add(t2);
-        transiciones.add(t3); transiciones.add(t4);
-        transiciones.add(t5); transiciones.add(t6);
-        transiciones.add(t7);
+        // --- AP_5 ---
+        List<String> estadosAP5 = Arrays.asList("i", "q", "r", "f");
+        List<String> alfabetoAP5 = Arrays.asList("a", "b");
+        List<String> pilaAP5 = Arrays.asList("a", "b", "#");
+        String estadoInicialAP5 = "i";
+        List<String> aceptacionAP5 = Arrays.asList("f");
+        List<Map<String, String>> transicionesAP5 = new ArrayList<>();
+        transicionesAP5.add(Map.of("origen", "i", "entrada", "$", "tope", "$", "destino", "q", "apilar", "#"));
+        transicionesAP5.add(Map.of("origen", "q", "entrada", "a", "tope", "$", "destino", "q", "apilar", "a"));
+        transicionesAP5.add(Map.of("origen", "q", "entrada", "b", "tope", "a", "destino", "r", "apilar", "$"));
+        transicionesAP5.add(Map.of("origen", "r", "entrada", "b", "tope", "a", "destino", "r", "apilar", "$"));
+        transicionesAP5.add(Map.of("origen", "r", "entrada", "$", "tope", "#", "destino", "f", "apilar", "$"));
+        AP ap5 = new AP("AP_5", estadosAP5, alfabetoAP5, pilaAP5, estadoInicialAP5, aceptacionAP5, transicionesAP5);
 
-        AFD afd = new AFD("AFD_1", estados, alfabeto, estadoInicial, estadosAceptacion, transiciones);
+        // --- AP_6 ---
+        List<String> estadosAP6 = Arrays.asList("q0", "q1", "q2", "qf");
+        List<String> alfabetoAP6 = Arrays.asList("0", "1");
+        List<String> pilaAP6 = Arrays.asList("0", "1", "#");
+        String estadoInicialAP6 = "q0";
+        List<String> aceptacionAP6 = Arrays.asList("qf");
+        List<Map<String, String>> transicionesAP6 = new ArrayList<>();
+        transicionesAP6.add(Map.of("origen", "q0", "entrada", "$", "tope", "$", "destino", "q1", "apilar", "#"));
+        transicionesAP6.add(Map.of("origen", "q1", "entrada", "0", "tope", "$", "destino", "q1", "apilar", "0"));
+        transicionesAP6.add(Map.of("origen", "q1", "entrada", "1", "tope", "0", "destino", "q2", "apilar", "$"));
+        transicionesAP6.add(Map.of("origen", "q2", "entrada", "1", "tope", "0", "destino", "q2", "apilar", "$"));
+        transicionesAP6.add(Map.of("origen", "q2", "entrada", "0", "tope", "#", "destino", "qf", "apilar", "$"));
+        AP ap6 = new AP("AP_6", estadosAP6, alfabetoAP6, pilaAP6, estadoInicialAP6, aceptacionAP6, transicionesAP6);
 
-        afd.validarAFD();
-        afd.mostrarInformacion();
+        // ==============
+        // Pruebas afdAlfabeticos
+        // ==============
+        System.out.println("Alfabeticos(\"aa\"): " + afdAlfabeticos.validarCadena("aa"));
+        System.out.println("Alfabeticos(\"abccd\"): " + afdAlfabeticos.validarCadena("abccd"));
+        System.out.println("Alfabeticos(\"hbcc\"): " + afdAlfabeticos.validarCadena("hbcc"));
+        System.out.println("Alfabeticos(\"cdb\"): " + afdAlfabeticos.validarCadena("cdb"));
 
-        // Prueba de cadenas
-        String[] cadenas = {"1", "0", "10", "100", "101", "110", "1101", "1001", "1000"};
-        for (String cadena : cadenas) {
-            boolean aceptada = afd.validarCadena(cadena);
-            System.out.println("Cadena: " + cadena + " -> " + (aceptada ? "ACEPTADA" : "NO ACEPTADA"));
-        }
+        // ==============
+        // Pruebas afdAlfanumericos
+        // ==============
+        System.out.println("Alfanumericos(\"0000000\"): " + afdAlfanumericos.validarCadena("0000000"));
+        System.out.println("Alfanumericos(\"0000001\"): " + afdAlfanumericos.validarCadena("0000001"));
+        System.out.println("Alfanumericos(\"0000001b\"): " + afdAlfanumericos.validarCadena("0000001b"));
+        System.out.println("Alfanumericos(\"abca\"): " + afdAlfanumericos.validarCadena("abca"));
+        System.out.println("Alfanumericos(\"xy\"): " + afdAlfanumericos.validarCadena("xy"));
+        System.out.println("Alfanumericos(\"axy\"): " + afdAlfanumericos.validarCadena("axy"));
 
-        // Mostrar la salida acumulada
-        System.out.println("\n=== Salida acumulada ===");
-        for (String msg : Salida.salidaConsola) {
-            System.out.println(msg);
-        }          */
+        // ==============
+        // Pruebas afdLetras
+        // ==============
+        System.out.println("Letras(\"aaaaaaaa\"): " + afdLetras.validarCadena("aaaaaaaa"));
+        System.out.println("Letras(\"bbbcba\"): " + afdLetras.validarCadena("bbbcba"));
+        System.out.println("Letras(\"cccccba\"): " + afdLetras.validarCadena("cccccba"));
+        System.out.println("Letras(\"cba\"): " + afdLetras.validarCadena("cba"));
 
-        // Definición del AFD_Simple
-        /* List<String> estados = Arrays.asList("S", "F");
-        List<String> alfabeto = Arrays.asList("0", "1");
-        String estadoInicial = "S";
-        List<String> estadosAceptacion = Arrays.asList("F");
-        List<Map<String, String>> transiciones = new ArrayList<>();
-
-        // S -> 0, F | 1, S
-        Map<String, String> t1 = new HashMap<>();
-        t1.put("origen", "S"); 
-        t1.put("simbolo", "0"); 
-        t1.put("destino", "F");
-        Map<String, String> t2 = new HashMap<>();
-        t2.put("origen", "S"); 
-        t2.put("simbolo", "1"); 
-        t2.put("destino", "S");
-        // F -> 0, F | 1, S
-        Map<String, String> t3 = new HashMap<>();
-        t3.put("origen", "F"); 
-        t3.put("simbolo", "0"); 
-        t3.put("destino", "F");
-        Map<String, String> t4 = new HashMap<>();
-        t4.put("origen", "F"); 
-        t4.put("simbolo", "1"); 
-        t4.put("destino", "S");
-
-        transiciones.add(t1); transiciones.add(t2);
-        transiciones.add(t3); transiciones.add(t4);
-
-        AFD afd = new AFD("AFD_Simple", estados, alfabeto, estadoInicial, estadosAceptacion, transiciones);
-
-        afd.validarAFD();
-        afd.mostrarInformacion();
-
-        // Prueba de cadenas
-        String[] cadenas = {"1010", "0", "1", "11", "100", "1100"};
-        for (String cadena : cadenas) {
-            boolean aceptada = afd.validarCadena(cadena);
-            System.out.println("Cadena: " + cadena + " -> " + (aceptada ? "ACEPTADA" : "NO ACEPTADA"));
-        }
-
-        afd.exportarGraphviz();
-
-        // Mostrar la salida acumulada
-        System.out.println("\n=== Salida acumulada ===");
-        for (String msg : Salida.salidaConsola) {
-            System.out.println(msg);
-        } */
-
-        // Definición del AFD_Par1 (pares de 1's)
-        /* List<String> estados = Arrays.asList("S", "A");
-        List<String> alfabeto = Arrays.asList("0", "1");
-        String estadoInicial = "S";
-        List<String> estadosAceptacion = Arrays.asList("S");
-        List<Map<String, String>> transiciones = new ArrayList<>();
-
-        // S -> 0, S | 1, A
-        Map<String, String> t1 = new HashMap<>();
-        t1.put("origen", "S"); 
-        t1.put("simbolo", "0"); 
-        t1.put("destino", "S");
-        Map<String, String> t2 = new HashMap<>();
-        t2.put("origen", "S"); 
-        t2.put("simbolo", "1"); 
-        t2.put("destino", "A");
-        // A -> 0, A | 1, S
-        Map<String, String> t3 = new HashMap<>();
-        t3.put("origen", "A"); 
-        t3.put("simbolo", "0"); 
-        t3.put("destino", "A");
-        Map<String, String> t4 = new HashMap<>();
-        t4.put("origen", "A"); 
-        t4.put("simbolo", "1"); 
-        t4.put("destino", "S");
-
-        transiciones.add(t1); transiciones.add(t2);
-        transiciones.add(t3); transiciones.add(t4);
-
-        AFD afd = new AFD("AFD_Par1", estados, alfabeto, estadoInicial, estadosAceptacion, transiciones);
-
-        afd.validarAFD();
-        afd.mostrarInformacion();
-
-        // Prueba solo con la cadena "1101"
-        String cadena = "1101";
-        boolean aceptada = afd.validarCadena(cadena);
-        System.out.println("Cadena: " + cadena + " -> " + (aceptada ? "ACEPTADA" : "NO ACEPTADA"));
-
-        // Mostrar la salida acumulada
-        System.out.println("\n=== Salida acumulada ===");
-        for (String msg : Salida.salidaConsola) {
-            System.out.println(msg);
-        }     */
-        
-        // Definición del AP_ab
-        /* List<String> estados = Arrays.asList("I", "P", "F");
-        List<String> alfabeto = Arrays.asList("a", "b");
-        List<String> simbolosPila = Arrays.asList("a", "#");
-        String estadoInicial = "I";
-        List<String> estadosAceptacion = Arrays.asList("F");
-        List<Map<String, String>> transiciones = new ArrayList<>();
-
-        // I ($) -> ($), P : (#)
-        Map<String, String> t1 = new HashMap<>();
-        t1.put("origen", "I"); 
-        t1.put("entrada", "$"); 
-        t1.put("tope", "$"); 
-        t1.put("destino", "P"); 
-        t1.put("apilar", "#");
-        // P (a) -> ($), P : (a)
-        Map<String, String> t2 = new HashMap<>();
-        t2.put("origen", "P"); 
-        t2.put("entrada", "a"); 
-        t2.put("tope", "$"); 
-        t2.put("destino", "P"); 
-        t2.put("apilar", "a");
-        // P (b) -> (a), P : ($)
-        Map<String, String> t3 = new HashMap<>();
-        t3.put("origen", "P"); 
-        t3.put("entrada", "b"); 
-        t3.put("tope", "a"); 
-        t3.put("destino", "P"); 
-        t3.put("apilar", "$");
-        // P ($) -> (#), F : ($)
-        Map<String, String> t4 = new HashMap<>();
-        t4.put("origen", "P"); 
-        t4.put("entrada", "$"); 
-        t4.put("tope", "#"); 
-        t4.put("destino", "F"); 
-        t4.put("apilar", "$");
-
-        transiciones.add(t1); transiciones.add(t2); transiciones.add(t3); transiciones.add(t4);
-
-        AP ap = new AP("AP_ab", estados, alfabeto, simbolosPila, estadoInicial, estadosAceptacion, transiciones);
-
-        ap.validarAP();
-        ap.mostrarInformacion();
-
-        String cadenaPrueba = "ababab";
-
-        boolean aceptadaPrueba = ap.validarCadena(cadenaPrueba);
-        System.out.println("Cadena: " + cadenaPrueba + " -> " + (aceptadaPrueba ? "ACEPTADA" : "NO ACEPTADA"));
-
-        // Mostrar la salida acumulada
-        System.out.println("\n=== Salida acumulada ===");
-        for (String msg : Salida.salidaConsola) {
-            System.out.println(msg);
-        }     */
-        
-        /* List<String> estados = Arrays.asList("I", "A", "F");
-        List<String> alfabeto = Arrays.asList("a", "b");
-        List<String> simbolosPila = Arrays.asList("a", "#");
-        String estadoInicial = "I";
-        List<String> estadosAceptacion = Arrays.asList("F");
-        List<Map<String, String>> transiciones = new ArrayList<>();
-
-        // I ($) -> ($), A : (#)
-        Map<String, String> t1 = new HashMap<>();
-        t1.put("origen", "I");
-        t1.put("entrada", "$");
-        t1.put("tope", "$");
-        t1.put("destino", "A");
-        t1.put("apilar", "#");
-        transiciones.add(t1);
-
-        // A (a) -> ($), A : (a)
-        Map<String, String> t2 = new HashMap<>();
-        t2.put("origen", "A");
-        t2.put("entrada", "a");
-        t2.put("tope", "$");
-        t2.put("destino", "A");
-        t2.put("apilar", "a");
-        transiciones.add(t2);
-
-        // A (b) -> (a), A : ($)
-        Map<String, String> t3 = new HashMap<>();
-        t3.put("origen", "A");
-        t3.put("entrada", "b");
-        t3.put("tope", "a");
-        t3.put("destino", "A");
-        t3.put("apilar", "$");
-        transiciones.add(t3);
-
-        // A ($) -> (#), F : ($)
-        Map<String, String> t4 = new HashMap<>();
-        t4.put("origen", "A");
-        t4.put("entrada", "$");
-        t4.put("tope", "#");
-        t4.put("destino", "F");
-        t4.put("apilar", "$");
-        transiciones.add(t4);
-
-        // Instancia del AP
-        AP ap_anbn = new AP("AP_anbn", estados, alfabeto, simbolosPila, estadoInicial, estadosAceptacion, transiciones);
-
-        ap_anbn.validarAP();
-        ap_anbn.mostrarInformacion();
-
-        String[] cadenas = {
-            "ab"
-        };
-        for (String cadenaPrueba : cadenas) {
-            boolean aceptadaPrueba = ap_anbn.validarCadena(cadenaPrueba);
-            System.out.println("Cadena: " + cadenaPrueba + " -> " + (aceptadaPrueba ? "ACEPTADA" : "NO ACEPTADA"));
-        }
-
-        // Mostrar la salida acumulada
-        System.out.println("\n=== Salida acumulada ===");
-        for (String msg : Salida.salidaConsola) {
-            System.out.println(msg);
-        }     */
-    
-        // AFD de PDF
-        /* List<String> estadosEj = Arrays.asList("S", "A", "B", "C");
-        List<String> alfabetoEj = Arrays.asList("0", "1");
-        String estadoInicialEj = "S";
-        List<String> estadosAceptacionEj = Arrays.asList("B", "C");
-        List<Map<String, String>> transicionesEj = new ArrayList<>();
-
-        // S -> 1, A | 0, B
-        Map<String, String> t1Ej = new HashMap<>();
-        t1Ej.put("origen", "S");
-        t1Ej.put("simbolo", "1");
-        t1Ej.put("destino", "A");
-        Map<String, String> t2Ej = new HashMap<>();
-        t2Ej.put("origen", "S");
-        t2Ej.put("simbolo", "0");
-        t2Ej.put("destino", "B");
-        // A -> 1, A | 0, B
-        Map<String, String> t3Ej = new HashMap<>();
-        t3Ej.put("origen", "A");
-        t3Ej.put("simbolo", "1");
-        t3Ej.put("destino", "A");
-        Map<String, String> t4Ej = new HashMap<>();
-        t4Ej.put("origen", "A");
-        t4Ej.put("simbolo", "0");
-        t4Ej.put("destino", "B");
-        // B -> 0, C | 1, A
-        Map<String, String> t5Ej = new HashMap<>();
-        t5Ej.put("origen", "B");
-        t5Ej.put("simbolo", "0");
-        t5Ej.put("destino", "C");
-        Map<String, String> t6Ej = new HashMap<>();
-        t6Ej.put("origen", "B");
-        t6Ej.put("simbolo", "1");
-        t6Ej.put("destino", "A");
-        // C -> 1, A
-        Map<String, String> t7Ej = new HashMap<>();
-        t7Ej.put("origen", "C");
-        t7Ej.put("simbolo", "1");
-        t7Ej.put("destino", "A");
-
-        transicionesEj.add(t1Ej); transicionesEj.add(t2Ej);
-        transicionesEj.add(t3Ej); transicionesEj.add(t4Ej);
-        transicionesEj.add(t5Ej); transicionesEj.add(t6Ej);
-        transicionesEj.add(t7Ej);
-
-        AFD afdEjemplo = new AFD("PDF", estadosEj, alfabetoEj, estadoInicialEj, estadosAceptacionEj, transicionesEj);
-
-        afdEjemplo.validarAFD();
-        afdEjemplo.mostrarInformacion();
-
-        String cadena = "1100";
-
-        boolean aceptada = afdEjemplo.validarCadena(cadena);
-        System.out.println("Cadena: " + cadena + " -> " + (aceptada ? "ACEPTADA" : "NO ACEPTADA"));
-
-        // Mostrar la salida acumulada
-        System.out.println("\n=== Salida acumulada (PDF) ===");
-        for (String msg : Salida.salidaConsola) {
-            System.out.println(msg);
-        } */
+        // ==============
+        // Pruebas AP_5 y AP_6
+        // ==============
+        System.out.println("AP_5(\"aabbb\"): " + ap5.validarCadena("aabbb"));
+        System.out.println("AP_6(\"0011\"): " + ap6.validarCadena("0011"));
     }
 }

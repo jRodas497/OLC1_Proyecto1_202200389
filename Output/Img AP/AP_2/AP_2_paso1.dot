@@ -1,0 +1,24 @@
+digraph AP {
+    rankdir=LR;
+    node [shape=circle, style=filled, fillcolor=white];
+    q1 [fillcolor=lightblue, style=filled, fontcolor=black];
+    qf [shape=doublecircle];
+    q0 -> q1 [label="[$,$,#]"];
+    q1 -> q1 [label="[0,$,0]"];
+    q1 -> q1 [label="[1,0,$]"];
+    q1 -> qf [label="[$,#,$]"];
+    pila [shape=plaintext, label=<
+      <table border='1' cellborder='1' cellspacing='0'>
+        <tr><td bgcolor='#f9f9c5'><b>Pila</b></td></tr>
+        <tr><td>0</td></tr>
+        <tr><td>#</td></tr>
+        <tr><td>$</td></tr>
+      </table>>];
+    entrada [shape=plaintext, label=<
+      <table border='1' cellborder='1' cellspacing='0'>
+        <tr><td bgcolor='#f9f9c5'><b>Entrada</b></td></tr>
+        <tr><td>011</td></tr>
+      </table>>];
+    pila -> q1 [style=invis];
+    entrada -> q1 [style=invis];
+}
