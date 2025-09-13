@@ -2,13 +2,13 @@ package Parser;
 
 import java_cup.runtime.*;
 import Models.*;
+import Models.Abstractas.Instruccion;
 import java.util.*;
 import java.util.ArrayList;
 import java.util.List;
 
 parser code
 {:
-        public ArrayList<ErrorSintactico> erroresSintacticos = new ArrayList<>();
         public void syntax_error(Symbol sym) {
             erroresSintacticos.add(new ErrorSintactico(sym.left,sym.right,sym.value,Terminal.terminalNames[sym.sym]));
         }
@@ -16,6 +16,7 @@ parser code
             erroresSintacticos.add(new ErrorSintactico("Error Sintáctico sin recuperar."));
         }
 
+        public ArrayList<ErrorSintactico> erroresSintacticos = new ArrayList<>();
         public static List<AFD> listaAFD = new ArrayList<>();
         public static List<AP>  listaAP  = new ArrayList<>();
 :}
@@ -38,9 +39,9 @@ terminal ERROR;
 terminal VERAUTOMATAS, DESC;
 
 // Declaración de no terminales
-non terminal programa;
-non terminal List<Object> lista_instrucciones;
-non terminal Object instruccion;
+non terminal Models.Abstractas.Instruccion instruccion;
+non terminal java.util.ArrayList<Models.Abstractas.Instruccion> lista_instrucciones;
+non terminal java.util.ArrayList<Models.Abstractas.Instruccion> programa;
 
 non terminal String nombre_automata;
 non terminal String estado_inicial;
@@ -49,16 +50,15 @@ non terminal List<String> conjunto_alfabeto;
 non terminal List<String> elementos;
 non terminal String elemento;
 
-
 // No terminales para AFD
-non terminal AFD afd;
+non terminal Models.Abstractas.Instruccion afd;
 non terminal List<String> conjunto_estados;
 non terminal List<Map<String, String>> transiciones_afd; // List<Map<String, String>>
 non terminal List<Map<String, String>> transicion_afd;
 non terminal List<Map<String, String>> opciones_transicion_afd;
 
 // No terminales para AP
-non terminal AP ap;
+non terminal Models.Abstractas.Instruccion ap;
 non terminal List<String> conjunto_pila;
 non terminal List<Map<String, String>> transiciones_pila; // List<Map<String, String>>
 non terminal List<Map<String, String>> transicion_pila;
@@ -66,9 +66,9 @@ non terminal List<Map<String, String>> opciones_transicion_pila;
 non terminal Map<String, String> opcion_pila;
 
 // Nuevas funciones
-non terminal funcion_ver_automatas;
-non terminal funcion_desc;
-non terminal funcion_ejecutar_cadena;
+non terminal Models.Abstractas.Instruccion funcion_ver_automatas;
+non terminal Models.Abstractas.Instruccion funcion_desc;
+non terminal Models.Abstractas.Instruccion funcion_ejecutar_cadena;
 
 // Precedencia (si es necesaria)
 precedence left COMA;
@@ -77,35 +77,31 @@ precedence left PIPE;
 // Símbolo inicial
 start with programa;
 
-programa ::= lista_instrucciones;
+programa ::= lista_instrucciones: l
+            {: 
+                RESULT = l; 
+            :}
+    ;
 
-lista_instrucciones ::= lista_instrucciones:lista instruccion:inst 
-                        {: 
-                            if (lista == null) lista = new ArrayList<>(); 
-                            lista.add(inst); 
-                            RESULT = lista; 
-                        :}
-                    | instruccion:inst 
-                        {: 
-                            List<Object> lista = new ArrayList<>(); 
-                            lista.add(inst); 
-                            RESULT = lista; 
-                        :}
-                    | /* vacío */
-                        {: RESULT = new ArrayList<Object>(); :}
+lista_instrucciones ::= instruccion:i
+        {:
+            ArrayList<Instruccion> lista = new ArrayList<>();
+            lista.add(i);
+            RESULT = lista;
+        :}
+        | lista_instrucciones:l instruccion:i
+        {:
+            l.add(i);
+            RESULT = l;
+        :}
     ;
 
 // Programa puede contener AFDs o funciones
-instruccion ::= afd:                    a           {: RESULT = a; :}
-            | ap:                       a           {: RESULT = a; :}
-            | funcion_ver_automatas:    funcion     {: RESULT = funcion; :}
-            | funcion_desc:             descripcion {: RESULT = descripcion; :}
-            | funcion_ejecutar_cadena:  ejecutar    {: RESULT = ejecutar; :}
-            | error:                    mensaje     
-            {: System.out.println("Error de sintaxis en instrucción."); 
-                RESULT = mensaje; 
-            :}
-    ;
+instruccion ::= afd:a {: RESULT = a; :}
+              | ap:a {: RESULT = a; :}
+              | funcion_ver_automatas:f {: RESULT = f; :}
+              | funcion_desc:d {: RESULT = d; :}
+              | funcion_ejecutar_cadena:e {: RESULT = e; :};
 
 // =======================================================================================
 //                                  GRAMÁTICA PARA AFD
@@ -118,12 +114,16 @@ afd ::= MENOR AFD nombre_automata:n MAYOR
         A IGUAL LBRACE estados_aceptacion:     aceptacion  RBRACE PYC
         TRANSICIONES    transiciones_afd:      trans       MENOR SLASH AFD MAYOR
         {:
-            AFD automata_afd = new AFD(n, estados, alfabeto, inicial, aceptacion, trans);
-            automata_afd.validarAFD();
-            automata_afd.mostrarInformacion();
-
-            Parser.listaAFD.add(automata_afd);
-            RESULT = automata_afd;
+            final AFD automata_afd = new AFD(n, estados, alfabeto, inicial, aceptacion, trans);
+            
+            RESULT = new Models.Abstractas.Instruccion() {
+                public void ejecutar() {
+                    automata_afd.validarAFD();
+                    automata_afd.mostrarInformacion();
+                    Parser.listaAFD.add(automata_afd);
+                }
+            };
+            System.out.println("AFD parseado: " + n);
         :}
     ;
 
@@ -134,8 +134,9 @@ transiciones_afd ::= transiciones_afd:lista transicion_afd:t
     :}
     | transicion_afd:t 
     {: 
-        List<Map<String, String>> lista = new ArrayList<>(); if (t != null) lista.addAll(t); 
-        RESULT = lista; 
+        List<Map<String, String>> lista = new ArrayList<>();
+        if (t != null) lista.addAll(t);
+        RESULT = lista;
     :}
     ;
 
@@ -167,14 +168,15 @@ ap ::= MENOR AP nombre_automata:n MAYOR
         I IGUAL LBRACE estado_inicial:inicial RBRACE PYC
         A IGUAL LBRACE estados_aceptacion:aceptacion RBRACE PYC
         TRANSICIONES transiciones_pila:trans MENOR SLASH AP MAYOR
-        {: 
-            System.out.println("=== VALIDANDO AP ===");
-            AP automata_ap = new AP(n, estados, alfabeto, pila, inicial, aceptacion, trans);
-            automata_ap.validarAP();
-            automata_ap.mostrarInformacion();
-
-            Parser.listaAP.add(automata_ap);
-            RESULT = automata_ap;
+        {:
+            final AP automata_ap = new AP(n, estados, alfabeto, pila, inicial, aceptacion, trans);
+            RESULT = new Models.Abstractas.Instruccion() {
+                public void ejecutar() {
+                    automata_ap.validarAP();
+                    automata_ap.mostrarInformacion();
+                    Parser.listaAP.add(automata_ap);
+                }
+            };
         :}
     ;
 
@@ -263,77 +265,85 @@ elemento ::= IDENTIFIER:id {: RESULT = id; :}
 // verAutomatas();
 funcion_ver_automatas ::= VERAUTOMATAS LPAR RPAR PYC
     {:
-        if (Parser.listaAFD.isEmpty()) {
-            System.out.println("No hay AFD en el entorno.");
-            } else {
-                System.out.println("=== LISTA DE AFD ===");
-                for (AFD afd : Parser.listaAFD) {
-                    afd.mostrarInformacion();
+        RESULT = new Models.Abstractas.Instruccion() {
+            public void ejecutar() {
+                if (Parser.listaAFD.isEmpty()) {
+                    System.out.println("No hay AFD en el entorno.");
+                } else {
+                    System.out.println("=== LISTA DE AFD ===");
+                    for (AFD afd : Parser.listaAFD) {
+                        afd.mostrarInformacion();
+                    }
+                }
+                if (Parser.listaAP.isEmpty()) {
+                    System.out.println("No hay AP en el entorno.");
+                } else {
+                    System.out.println("=== LISTA DE AP ===");
+                    for (AP ap : Parser.listaAP) {
+                        ap.mostrarInformacion();
+                    }
                 }
             }
-            if (Parser.listaAP.isEmpty()) {
-            System.out.println("No hay AP en el entorno.");
-            } else {
-                System.out.println("=== LISTA DE AP ===");
-                for (AP ap : Parser.listaAP) {
-                    ap.mostrarInformacion();
-                }
-            }
+        };
     :}
-    ;
+;
 
 // desc(nombre);
-funcion_desc ::= DESC LPAR IDENTIFIER:id RPAR PYC 
+funcion_desc ::= DESC LPAR IDENTIFIER:id RPAR PYC
     {:
-        boolean encontrado = false;
-
-        for (AFD afd : Parser.listaAFD) {
-            if (afd.getNombre().equals(id)) {
-                afd.mostrarInformacion();
-                encontrado = true;
-                break;
-            }
-        }
-
-        if (!encontrado) {
-            for (AP ap : Parser.listaAP) {
-                if (ap.getNombre().equals(id)) {
-                    ap.mostrarInformacion();
-                    encontrado = true;
-                    break;
+        RESULT = new Models.Abstractas.Instruccion() {
+            public void ejecutar() {
+                boolean encontrado = false;
+                for (AFD afd : Parser.listaAFD) {
+                    if (afd.getNombre().equals(id)) {
+                        afd.mostrarInformacion();
+                        encontrado = true;
+                        break;
+                    }
+                }
+                if (!encontrado) {
+                    for (AP ap : Parser.listaAP) {
+                        if (ap.getNombre().equals(id)) {
+                            ap.mostrarInformacion();
+                            encontrado = true;
+                            break;
+                        }
+                    }
+                }
+                if (!encontrado) {
+                    System.out.println("No existe un autómata con el nombre: " + id);
                 }
             }
-        }
-        if (!encontrado) {
-            System.out.println("No existe un autómata con el nombre: " + id);
-        }
+        };
     :}
-    ;
+;
 
 // ejecutar_cadena - nombre_del_automata("cadena")
 funcion_ejecutar_cadena ::= IDENTIFIER:id LPAR STRING:cadena RPAR PYC
     {:
-        boolean encontrado = false;
-
-        for (AFD afd : Parser.listaAFD) {
-            if (afd.getNombre().equals(id)) {
-                afd.validarCadena(cadena);
-                encontrado = true;
-                break;
-            }
-        }
-
-        if (!encontrado) {
-            for (AP ap : Parser.listaAP) {
-                if (ap.getNombre().equals(id)) {
-                    ap.validarCadena(cadena);
-                    encontrado = true;
-                    break;
+        RESULT = new Models.Abstractas.Instruccion() {
+            public void ejecutar() {
+                boolean encontrado = false;
+                for (AFD afd : Parser.listaAFD) {
+                    if (afd.getNombre().equals(id)) {
+                        afd.validarCadena(cadena);
+                        encontrado = true;
+                        break;
+                    }
+                }
+                if (!encontrado) {
+                    for (AP ap : Parser.listaAP) {
+                        if (ap.getNombre().equals(id)) {
+                            ap.validarCadena(cadena);
+                            encontrado = true;
+                            break;
+                        }
+                    }
+                }
+                if (!encontrado) {
+                    System.out.println("No existe un autómata con el nombre: " + id);
                 }
             }
-        }
-        if (!encontrado) {
-            System.out.println("No existe un autómata con el nombre: " + id);
-        }
+        };
     :}
-    ;
+;

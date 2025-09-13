@@ -2,6 +2,7 @@ package Pruebas;
 
 import Parser.Parser;
 import Parser.Scanner;
+import Models.Abstractas.Instruccion;
 import java_cup.runtime.Symbol;
 
 import java.io.BufferedReader;
@@ -10,6 +11,7 @@ import java.io.File;
 import java.io.InputStreamReader;
 import java.io.StringReader;
 import java.util.List;
+import Parser.Terminal;
 
 import Models.Salida;
 
@@ -19,14 +21,17 @@ public class ParserTest {
     }
 
     public static void analizar(String content) throws Exception {
+        Parser parser = null;
         try {
             Scanner scanner;
             scanner = new Scanner(new BufferedReader(new StringReader(content)));
-            Parser parser = new Parser(scanner);
-            Symbol sym = parser.parse();
+            parser = new Parser(scanner);
+            parser.debug_parse();
             
+            Symbol sym = parser.parse();
+
             if (sym == null || sym.value == null) {
-                System.err.println("Error: El análisis sintáctico falló. Revisa la entrada.");
+                System.err.println("Error: análisis falló.");
                 return;
             }
 
@@ -34,7 +39,15 @@ public class ParserTest {
 
             if (resultado instanceof java.util.List) {
                 @SuppressWarnings("unchecked")
-                List<Object> instrucciones = (List<Object>) resultado;
+                java.util.List<Instruccion> listaParseada = (java.util.List<Instruccion>) resultado;
+
+                // Agregamos todas las instrucciones a la lista global
+                Salida.instrucciones.addAll(listaParseada);
+
+                // Ejecutamos cada instrucción
+                for (Instruccion instr : listaParseada) {
+                    instr.ejecutar();
+                }
             }
 
             String salida = "";
@@ -48,9 +61,14 @@ public class ParserTest {
 
             System.out.println("Parseo exitoso");
         } catch (Exception e) {
-            System.err.println("Syntax error at character on input");
+            Symbol lastSym = parser.debug_last_sym; // Si activaste debug_parse()
+            if (lastSym != null) {
+                System.err.println("Último token antes del error: " + lastSym.value
+                + ", Tipo: " + Terminal.terminalNames[lastSym.sym]
+                + ", fila: " + lastSym.left
+                + ", columna: " + lastSym.right);
+                }
             e.printStackTrace();
-            throw new Exception("Can't recover from previous error(s)");
         }
     }
 

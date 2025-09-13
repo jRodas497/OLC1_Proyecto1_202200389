@@ -10,14 +10,13 @@ digraph AP {
     pila [shape=plaintext, label=<
       <table border='1' cellborder='1' cellspacing='0'>
         <tr><td bgcolor='#f9f9c5'><b>Pila</b></td></tr>
-        <tr><td>a</td></tr>
         <tr><td>#</td></tr>
         <tr><td>$</td></tr>
       </table>>];
     entrada [shape=plaintext, label=<
       <table border='1' cellborder='1' cellspacing='0'>
         <tr><td bgcolor='#f9f9c5'><b>Entrada</b></td></tr>
-        <tr><td>b</td></tr>
+        <tr><td>ab</td></tr>
       </table>>];
     pila -> P [style=invis];
     entrada -> P [style=invis];

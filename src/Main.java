@@ -1,13 +1,13 @@
-import Models.*;
-import java.util.*;
+
+import Vistas.MainView;
 
 public class Main {
     public static void main(String[] args) {
-        /* try {
+        try {
             MainView.main(new String[0]);
         } catch (Exception e) {
             e.printStackTrace();
-        } */
+        }
 
         /*List<String> estados = Arrays.asList("S", "A", "B", "C");
         List<String> alfabeto = Arrays.asList("0", "1");
@@ -159,13 +159,11 @@ public class Main {
         boolean aceptada = afd.validarCadena(cadena);
         System.out.println("Cadena: " + cadena + " -> " + (aceptada ? "ACEPTADA" : "NO ACEPTADA"));
 
-        afd.exportarGraphviz();
-
         // Mostrar la salida acumulada
         System.out.println("\n=== Salida acumulada ===");
         for (String msg : Salida.salidaConsola) {
             System.out.println(msg);
-        }    */
+        }     */
         
         // Definición del AP_ab
         /* List<String> estados = Arrays.asList("I", "P", "F");
@@ -211,7 +209,7 @@ public class Main {
         ap.validarAP();
         ap.mostrarInformacion();
 
-        String cadenaPrueba = "aabb";
+        String cadenaPrueba = "ababab";
 
         boolean aceptadaPrueba = ap.validarCadena(cadenaPrueba);
         System.out.println("Cadena: " + cadenaPrueba + " -> " + (aceptadaPrueba ? "ACEPTADA" : "NO ACEPTADA"));
@@ -220,10 +218,9 @@ public class Main {
         System.out.println("\n=== Salida acumulada ===");
         for (String msg : Salida.salidaConsola) {
             System.out.println(msg);
-        }    */
+        }     */
         
-        // Ejemplo de construcción del AP para a^n b^n
-        /*List<String> estados = Arrays.asList("I", "A", "F");
+        /* List<String> estados = Arrays.asList("I", "A", "F");
         List<String> alfabeto = Arrays.asList("a", "b");
         List<String> simbolosPila = Arrays.asList("a", "#");
         String estadoInicial = "I";
@@ -273,9 +270,7 @@ public class Main {
         ap_anbn.mostrarInformacion();
 
         String[] cadenas = {
-            "ab", "aabb", "aaabbb", "aaaabbbb",         // válidas
-            "aabbb", "abb", "a", "b", "", "ba", "abab", // inválidas
-            "aababb", "abbbabbaba"                      // más inválidas
+            "ab"
         };
         for (String cadenaPrueba : cadenas) {
             boolean aceptadaPrueba = ap_anbn.validarCadena(cadenaPrueba);
@@ -286,10 +281,10 @@ public class Main {
         System.out.println("\n=== Salida acumulada ===");
         for (String msg : Salida.salidaConsola) {
             System.out.println(msg);
-        }    */
+        }     */
     
         // AFD de PDF
-        List<String> estadosEj = Arrays.asList("S", "A", "B", "C");
+        /* List<String> estadosEj = Arrays.asList("S", "A", "B", "C");
         List<String> alfabetoEj = Arrays.asList("0", "1");
         String estadoInicialEj = "S";
         List<String> estadosAceptacionEj = Arrays.asList("B", "C");
@@ -347,6 +342,6 @@ public class Main {
         System.out.println("\n=== Salida acumulada (PDF) ===");
         for (String msg : Salida.salidaConsola) {
             System.out.println(msg);
-        }
+        } */
     }
 }

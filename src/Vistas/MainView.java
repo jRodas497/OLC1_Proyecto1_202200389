@@ -2,12 +2,13 @@ package Vistas;
 
 
 import Models.Salida;
-import java.awt.*;
-import java.io.*;
-import javax.swing.*;
-import javax.swing.table.DefaultTableModel;
 import Pruebas.ParserTest;
 import Pruebas.ScannerTest;
+import java.awt.*;
+import java.io.*;
+import java.sql.SQLOutput;
+import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
 
 public class MainView {
     private JTextArea textArea1;
@@ -45,12 +46,12 @@ public class MainView {
         menu1.add(saveFileItem);
 
         // submenús - segundo ítem
-        JMenuItem tokenReportItem = new JMenuItem("  Reporte de tokens    ");
-        tokenReportItem.addActionListener(e -> generateTokenReport());
+        // JMenuItem tokenReportItem = new JMenuItem("  Reporte de tokens    ");
+        // tokenReportItem.addActionListener(e -> generateTokenReport());
         JMenuItem errorReportItem = new JMenuItem("  Reporte de errores    ");
         errorReportItem.addActionListener(e -> generateErrorReport());
 
-        menu2.add(tokenReportItem);
+        // menu2.add(tokenReportItem);
         menu2.add(errorReportItem);
 
         // acción al botón ejecutar
@@ -148,7 +149,27 @@ public class MainView {
     }
 
     private void generateErrorReport() {
-        // reporte de errores
+        // Crear ventana para mostrar errores
+        JFrame errorFrame = new JFrame("Reporte de Errores");
+        errorFrame.setSize(700, 400);
+        errorFrame.setLocationRelativeTo(null);
+
+        String[] columnNames = {"Mensaje", "Línea", "Columna", "Token"};
+        javax.swing.table.DefaultTableModel errorTableModel = new javax.swing.table.DefaultTableModel(columnNames, 0);
+
+        for (int i = 0; i < Models.Salida.errores.size(); i++) {
+            errorTableModel.addRow(new Object[] {
+                Models.Salida.errores.get(i),
+                Models.Salida.erroresLineas.size() > i ? Models.Salida.erroresLineas.get(i) : "",
+                Models.Salida.erroresColumnas.size() > i ? Models.Salida.erroresColumnas.get(i) : "",
+                Models.Salida.erroresTokens.size() > i ? Models.Salida.erroresTokens.get(i) : ""
+            });
+        }
+
+        JTable errorTable = new JTable(errorTableModel);
+        JScrollPane scrollPane = new JScrollPane(errorTable);
+        errorFrame.add(scrollPane);
+        errorFrame.setVisible(true);
     }
 
     private void executeTextAreaContent() {
@@ -159,6 +180,8 @@ public class MainView {
 
             ScannerTest.main(content);
             ParserTest.main(content);
+
+            System.out.println("\n Contenido: " + content);
 
             StringBuilder output = new StringBuilder();
             for (String line : Salida.salidaConsola) {

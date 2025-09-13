@@ -260,7 +260,8 @@ public class AP {
         
         // Guardar archivo DOT y PNG
         String baseName = nombreBase + "_paso" + paso;
-        String carpeta = "Output/Img AP/";
+        String nombreAP = this.nombre != null ? this.nombre : "AP";
+        String carpeta = "Output/Img AP/" + nombreAP + "/";
         java.io.File dir = new java.io.File(carpeta);
         if (!dir.exists()) dir.mkdirs();
         String rutaDot = carpeta + baseName + ".dot";

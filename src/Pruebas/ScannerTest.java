@@ -10,7 +10,6 @@ import java.util.List;
 import Parser.Scanner;
 import Parser.Terminal;
 import java_cup.runtime.Symbol;
-import Models.Salida;
 import Models.*;
 
 public class ScannerTest {
@@ -26,13 +25,15 @@ public class ScannerTest {
                             new StringReader(content)
                     )
             );
-            Symbol token;
-            Salida.tokens.clear();
-            Salida.filas.clear();
-            Salida.columnas.clear();
-            Salida.tipos.clear();
+            Symbol token = null;
+            Symbol lastSym = null;
+
+            Salida.limpiarTokens();
+            Salida.limpiarErrores();
+            Salida.limpiarSalida();
 
             do {
+                lastSym = token;
                 token = scanner.next_token();
                 if (token != null && token.value != null) {
                     Salida.tokens.add(token.value.toString());
@@ -41,6 +42,13 @@ public class ScannerTest {
                     Salida.tipos.add(Terminal.terminalNames[token.sym]); // Si existe el arreglo terminalNames
                 }
             } while (token != null && token.value != null);
+
+            if (lastSym != null) {
+                System.err.println("Último token antes del error: " + lastSym.value 
+                    + ", Tipo: " + Terminal.terminalNames[lastSym.sym]
+                    + ", fila: " + lastSym.left
+                    + ", columna: " + lastSym.right);
+            }       
 
             System.out.println("\n Tokens encontrados:");
             for (int i = 0; i < Salida.tokens.size(); i++) {

@@ -52,6 +52,7 @@ public class AFD {
 
         validarTransiciones();
         validarAccesibilidadEstadosAceptacion();
+        exportarGraphviz();
     }
 
     // Validar que no haya ambigüedad en las transiciones del AFD
@@ -150,8 +151,6 @@ public class AFD {
             }
         }
         if (estadosAceptacion.contains(estadoActual)) {
-            // Generar grafico
-            exportarGraphviz();
             Salida.salidaConsola.add("[OK] Cadena aceptada. Estado final: " + estadoActual);
             return true;
         } else {

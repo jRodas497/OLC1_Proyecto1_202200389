@@ -1,25 +1,23 @@
 digraph AP {
     rankdir=LR;
     node [shape=circle, style=filled, fillcolor=white];
-    P [fillcolor=lightblue, style=filled, fontcolor=black];
+    I [fillcolor=lightblue, style=filled, fontcolor=black];
     F [shape=doublecircle];
-    I -> P [label="[$,$,#]"];
-    P -> P [label="[a,$,a]"];
-    P -> P [label="[b,a,$]"];
-    P -> F [label="[$,#,$]"];
+    I -> A [label="[$,$,#]", color=blue, penwidth=2];
+    A -> A [label="[a,$,a]"];
+    A -> A [label="[b,a,$]"];
+    A -> F [label="[$,#,$]"];
     pila [shape=plaintext, label=<
       <table border='1' cellborder='1' cellspacing='0'>
         <tr><td bgcolor='#f9f9c5'><b>Pila</b></td></tr>
-        <tr><td>a</td></tr>
-        <tr><td>a</td></tr>
         <tr><td>#</td></tr>
         <tr><td>$</td></tr>
       </table>>];
     entrada [shape=plaintext, label=<
       <table border='1' cellborder='1' cellspacing='0'>
         <tr><td bgcolor='#f9f9c5'><b>Entrada</b></td></tr>
-        <tr><td>bb</td></tr>
+        <tr><td>aabb</td></tr>
       </table>>];
-    pila -> P [style=invis];
-    entrada -> P [style=invis];
+    pila -> I [style=invis];
+    entrada -> I [style=invis];
 }
