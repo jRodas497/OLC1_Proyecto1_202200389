@@ -1,0 +1,11 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="OLC1_Proyecto1_2S25:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/OLC1_Proyecto1_2S25_jar</output-path>
+    <root id="archive" name="OLC1_Proyecto1_2S25.jar">
+      <element id="module-output" name="OLC1_Proyecto1_2S25" />
+      <element id="extracted-dir" path="$USER_HOME$/Documents/Librerias Java/java-cup-11b-runtime.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$USER_HOME$/Documents/Librerias Java/java-cup-11b.jar" path-in-jar="/" />
+      <element id="extracted-dir" path="$USER_HOME$/Documents/Librerias Java/jflex-full-1.7.0.jar" path-in-jar="/" />
+    </root>
+  </artifact>
+</component>

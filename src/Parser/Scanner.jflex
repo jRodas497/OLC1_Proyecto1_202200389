@@ -60,6 +60,7 @@ COMMENT_BLOCK = "/*"([^*]|"*"[^/])*"*/"
 "I"             { return new Symbol(Terminal.I,                 yyline, yycolumn, yytext());    }
 "A"             { return new Symbol(Terminal.A,                 yyline, yycolumn, yytext());    }
 "Transiciones"  { return new Symbol(Terminal.TRANSICIONES,      yyline, yycolumn, yytext());    }
+"Transiciones:" { return new Symbol(Terminal.TRANSICIONES,      yyline, yycolumn, yytext());    }
 
 // === SÍMBOLOS PARA AP ===
 "("             { return new Symbol(Terminal.LPAR,              yyline, yycolumn, yytext());    }

@@ -39,9 +39,9 @@ terminal ERROR;
 terminal VERAUTOMATAS, DESC;
 
 // Declaración de no terminales
-non terminal Models.Abstractas.Instruccion instruccion;
-non terminal java.util.ArrayList<Models.Abstractas.Instruccion> lista_instrucciones;
-non terminal java.util.ArrayList<Models.Abstractas.Instruccion> programa;
+non terminal Object instruccion;
+non terminal java.util.List<Object> lista_instrucciones;
+non terminal java.util.List<Object> programa;
 
 non terminal String nombre_automata;
 non terminal String estado_inicial;
@@ -51,14 +51,14 @@ non terminal List<String> elementos;
 non terminal String elemento;
 
 // No terminales para AFD
-non terminal Models.Abstractas.Instruccion afd;
+non terminal Object afd;
 non terminal List<String> conjunto_estados;
 non terminal List<Map<String, String>> transiciones_afd; // List<Map<String, String>>
 non terminal List<Map<String, String>> transicion_afd;
 non terminal List<Map<String, String>> opciones_transicion_afd;
 
 // No terminales para AP
-non terminal Models.Abstractas.Instruccion ap;
+non terminal Object ap;
 non terminal List<String> conjunto_pila;
 non terminal List<Map<String, String>> transiciones_pila; // List<Map<String, String>>
 non terminal List<Map<String, String>> transicion_pila;
@@ -66,9 +66,9 @@ non terminal List<Map<String, String>> opciones_transicion_pila;
 non terminal Map<String, String> opcion_pila;
 
 // Nuevas funciones
-non terminal Models.Abstractas.Instruccion funcion_ver_automatas;
-non terminal Models.Abstractas.Instruccion funcion_desc;
-non terminal Models.Abstractas.Instruccion funcion_ejecutar_cadena;
+non terminal Object funcion_ver_automatas;
+non terminal Object funcion_desc;
+non terminal Object funcion_ejecutar_cadena;
 
 // Precedencia (si es necesaria)
 precedence left COMA;
@@ -85,7 +85,7 @@ programa ::= lista_instrucciones: l
 
 lista_instrucciones ::= instruccion:i
         {:
-            ArrayList<Instruccion> lista = new ArrayList<>();
+            List<Object> lista = new ArrayList<>();
             lista.add(i);
             RESULT = lista;
         :}
@@ -93,15 +93,20 @@ lista_instrucciones ::= instruccion:i
         {:
             l.add(i);
             RESULT = l;
-        :}
-    ;
+        :};
 
 // Programa puede contener AFDs o funciones
 instruccion ::= afd:a {: RESULT = a; :}
               | ap:a {: RESULT = a; :}
               | funcion_ver_automatas:f {: RESULT = f; :}
               | funcion_desc:d {: RESULT = d; :}
-              | funcion_ejecutar_cadena:e {: RESULT = e; :};
+              | funcion_ejecutar_cadena:e {: RESULT = e; :}
+              | error: m {: 
+                System.out.println("Error de sintaxis en instrucción.");
+                RESULT = m;
+        :}
+    ;
+              
 
 // =======================================================================================
 //                                  GRAMÁTICA PARA AFD
@@ -115,7 +120,6 @@ afd ::= MENOR AFD nombre_automata:n MAYOR
         TRANSICIONES    transiciones_afd:      trans       MENOR SLASH AFD MAYOR
         {:
             final AFD automata_afd = new AFD(n, estados, alfabeto, inicial, aceptacion, trans);
-            
             RESULT = new Models.Abstractas.Instruccion() {
                 public void ejecutar() {
                     automata_afd.validarAFD();
